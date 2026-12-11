@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Plou's Emulator</title>
+<style>
+  :root {
+    --neon: #00f0ff;
+    --bg: #050505;
+    --panel: #121212;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: #eee;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  header {
+    text-align: center;
+    padding: 18px 15px;
+    border-bottom: 2px solid rgba(0, 240, 255, 0.15);
+    margin-bottom: 15px;
+    box-shadow: 0 4px 20px rgba(0, 240, 255, 0.05);
+    background: linear-gradient(180deg, rgba(0, 240, 255, 0.03) 0%, rgba(0,0,0,0) 100%);
+  }
+  h1 {
+    font-size: 1.6rem;
+    color: var(--neon);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    animation: neonPulse 3s infinite alternate;
+  }
+  @keyframes neonPulse {
+    0% { text-shadow: 0 0 10px rgba(0, 240, 255, 0.4), 0 0 20px rgba(0, 240, 255, 0.1); }
+    100% { text-shadow: 0 0 15px rgba(0, 240, 255, 0.8), 0 0 35px rgba(0, 240, 255, 0.4); }
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0 15px;
+    gap: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  #emulator-container {
+    width: 100%;
+    background: #000;
+    border: 2px solid #222;
+    border-radius: 8px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    position: relative;
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Απόκρυψη εικονικού χειριστηρίου του EmulatorJS */
+  #emulator-container .ejs_virtual_gamepad,
+  #emulator-container [class*="virtualGamepad"],
+  #emulator-container [class*="virtual-gamepad"] {
+    display: none !important;
+    pointer-events: none !important;
+  }
+
+  #sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn {
+    flex: 1;
+    background: #1d1d1d;
+    color: #eee;
+    border: 1px solid #333;
+    padding: 12px 15px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .btn:hover { background: #2a2a2a; border-color: #555; }
+  .btn-fullscreen {
+    border-color: var(--neon);
+    color: var(--neon);
+    background: #0a1416;
+  }
+  .btn-fullscreen:hover {
+    background: rgba(0, 240, 255, 0.15);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+  }
+  input[type="file"] { display: none; }
+
+  #status {
+    font-size: 0.85rem;
+    color: #888;
+    text-align: center;
+  }
+
+  .main-toggle {
+    background: #0a0a0a;
+    color: var(--neon);
+    border: 1px solid var(--neon);
+    border-radius: 6px;
+    padding: 15px;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
+  }
+  .main-toggle:hover {
+    background: rgba(0, 240, 255, 0.05);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+  }
+  .main-toggle::after {
+    content: '▼';
+    display: inline-block;
+    margin-left: 10px;
+    font-size: 0.8rem;
+    transition: transform 0.3s;
+  }
+  .main-toggle.active::after { transform: rotate(180deg); }
+
+  .consoles-wrapper {
+    display: none;
+    margin-top: 10px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .consoles-wrapper.active { display: flex; }
+
+  .brand-container {
+    background: var(--panel);
+    border: 1px solid #222;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .brand-header {
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    user-select: none;
+  }
+  .brand-header:hover { 
+    background: #1a1a1a; 
+    padding-left: 22px;
+    border-left-width: 6px;
+  }
+  .brand-header::after { content: '+'; font-size: 1.2rem; transition: transform 0.3s; }
+  .brand-container.active .brand-header::after { content: '−'; }
+
+  .brand-content {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid #222;
+    background: #0d0d0d;
+  }
+  .brand-container.active .brand-content { display: block; }
+  .brand-desc { font-size: 0.8rem; line-height: 1.6; color: #aaa; margin: 12px 0; }
+  .console-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  
+  .console-btn {
+    background: rgba(255,255,255,0.05);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: transform 0.2s, filter 0.2s;
+  }
+  .console-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.2);
+  }
+
+  .brand-nintendo .brand-header { color: #e4000f; border-left: 4px solid #e4000f; }
+  .brand-nintendo .console-btn { color: #ffb3b9; background: rgba(228,0,15,0.1); border-color: rgba(228,0,15,0.3); }
+  .brand-sega .brand-header { color: #0055a4; border-left: 4px solid #0055a4; }
+  .brand-sega .console-btn { color: #a6d4ff; background: rgba(0,85,164,0.15); border-color: rgba(0,85,164,0.4); }
+  .brand-sony .brand-header { color: #003791; border-left: 4px solid #003791; }
+  .brand-sony .console-btn { color: #b3ccff; background: rgba(0,55,145,0.15); border-color: rgba(0,55,145,0.4); }
+  .brand-atari .brand-header { color: #ff6b00; border-left: 4px solid #ff6b00; }
+  .brand-atari .console-btn { color: #ffd6b3; background: rgba(255,107,0,0.1); border-color: rgba(255,107,0,0.3); }
+  .brand-arcade .brand-header { color: #9b51e0; border-left: 4px solid #9b51e0; }
+  .brand-arcade .console-btn { color: #e0c4ff; background: rgba(155,81,224,0.1); border-color: rgba(155,81,224,0.3); }
+  .brand-other .brand-header { color: #00a8a8; border-left: 4px solid #00a8a8; }
+  .brand-other .console-btn { color: #b3f0f0; background: rgba(0,168,168,0.1); border-color: rgba(0,168,168,0.3); }
+
+  /* --- CUSTOM GAMEPAD --- */
+  .custom-gamepad {
+    background: #000;
+    border: 1px solid #222;
+    border-top: 1px solid #333;
+    border-radius: 8px;
+    padding: 15px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    align-items: center;
+    gap: 15px;
+    user-select: none;
+    touch-action: none;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 0 5px 15px rgba(0, 0, 0, 0.5);
+  }
+
+  .dpad {
+    display: grid;
+    grid-template-columns: 38px 38px 38px;
+    grid-template-rows: 38px 38px 38px;
+    gap: 2px;
+    background: #1a1a1a;
+    border-radius: 8px;
+    padding: 4px;
+    border: 1px solid var(--neon);
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
+  }
+  .dpad button {
+    background: #333;
+    border: none;
+    color: #aaa;
+    font-size: 0.95rem;
+    cursor: pointer;
+    border-radius: 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.05s, background 0.1s;
+  }
+  .dpad button.diag-btn {
+    background: #193238;
+    color: var(--neon);
+    border: 1px solid rgba(0, 240, 255, 0.55);
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  .dpad button:active,
+  .dpad button.active-dir { 
+    background: var(--neon); 
+    color: #000; 
+    transform: scale(0.92);
+    box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.5);
+  }
+  .dpad-up-left { grid-area: 1 / 1 / 2 / 2; }
+  .dpad-up { grid-area: 1 / 2 / 2 / 3; }
+  .dpad-up-right { grid-area: 1 / 3 / 2 / 4; }
+  .dpad-left { grid-area: 2 / 1 / 3 / 2; }
+  .dpad-center { grid-area: 2 / 2 / 3 / 3; background: #141414 !important; border-radius: 50%; cursor: default; }
+  .dpad-right { grid-area: 2 / 3 / 3 / 4; }
+  .dpad-down-left { grid-area: 3 / 1 / 4 / 2; }
+  .dpad-down { grid-area: 3 / 2 / 4 / 3; }
+  .dpad-down-right { grid-area: 3 / 3 / 4 / 4; }
+
+  .start-btn-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .sys-btn-start {
+    background: #1a1a1a;
+    color: var(--neon);
+    border: 1px solid var(--neon);
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.05s;
+  }
+  .sys-btn-start:active { background: var(--neon); color: #000; transform: scale(0.92); }
+  .sys-btn-menu {
+    background: #141414;
+    color: #eee;
+    border: 1px solid var(--neon);
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 0 6px rgba(0, 240, 255, 0.25);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sys-btn-menu:active { background: var(--neon); color: #000; }
+
+  .exit-fs-btn {
+    display: none;
+    background: rgba(255, 68, 68, 0.2);
+    color: #ff6666;
+    border: 1px solid #ff4444;
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .action-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .action-row { display: flex; gap: 8px; }
+  .action-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #1a1a1a;
+    color: #eee;
+    border: 1px solid var(--neon);
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 6px rgba(0, 240, 255, 0.3);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.05s, background 0.1s, box-shadow 0.1s;
+  }
+  .action-btn:active { 
+    background: var(--neon); 
+    color: #000; 
+    box-shadow: 0 0 12px var(--neon); 
+    transform: scale(0.92);
+  }
+
+  /* Διαφοροποίηση των A, B, C από τα X, Y, Z */
+  .action-row:last-child .action-btn {
+    background: #111;
+    border-color: #444;
+    box-shadow: none;
+    color: #ccc;
+  }
+  .action-row:last-child .action-btn:active {
+    background: #444;
+    color: #fff;
+    box-shadow: 0 0 10px #444;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    margin-top: 20px;
+    border-top: 1px solid #222;
+    font-size: 0.75rem;
+    color: #666;
+  }
+
+  /* --- ΛΕΙΤΟΥΡΓΙΑ ΠΛΗΡΟΥΣ ΟΘΟΝΗΣ / ΟΡΙΖΟΝΤΙΟΥ ΚΙΝΗΤΟΥ --- */
+  body.fs-mode header,
+  body.fs-mode footer,
+  body.fs-mode #status,
+  body.fs-mode .btn-row,
+  body.fs-mode #consoles {
+    display: none !important;
+  }
+
+  body.fs-mode main {
+    padding: 0;
+    margin: 0;
+    max-width: 100%;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #000;
+    z-index: 9999;
+  }
+
+  body.fs-mode #emulator-container {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: 100%;
+    border: none;
+    border-radius: 0;
+    aspect-ratio: unset;
+  }
+
+  body.fs-mode #sidebar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100vw;
+    pointer-events: none;
+    z-index: 10000;
+  }
+
+  body.fs-mode .custom-gamepad {
+    background: transparent;
+    border: none;
+    width: 100%;
+    padding: 15px 25px;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+    box-shadow: none;
+  }
+
+  body.fs-mode .dpad,
+  body.fs-mode .action-group {
+    pointer-events: auto;
+    opacity: 0.72;
+    transition: opacity 0.2s;
+  }
+
+  body.fs-mode .dpad button,
+  body.fs-mode .action-btn {
+    background: rgba(12, 18, 22, 0.82);
+    border-color: rgba(0, 240, 255, 0.85);
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.75);
+  }
+  
+  body.fs-mode .action-row:last-child .action-btn {
+    background: rgba(12, 18, 22, 0.82);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  body.fs-mode .start-btn-container {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    flex-direction: row;
+    gap: 10px;
+    pointer-events: auto;
+    opacity: 0.82;
+    transition: opacity 0.2s;
+    z-index: 10001;
+  }
+
+  body.fs-mode .sys-btn-menu {
+    background: rgba(12, 18, 22, 0.88);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+  }
+
+  body.fs-mode .dpad:active,
+  body.fs-mode .start-btn-container:active,
+  body.fs-mode .action-group:active {
+    opacity: 0.98;
+  }
+
+  body.fs-mode .exit-fs-btn {
+    display: block;
+  }
+
+  /* Τάμπλετ / Κινητά σε κάθετη διάταξη (Portrait) σε fs-mode */
+  body.fs-mode.is-touch-device.is-portrait .custom-gamepad {
+    padding: 14px 16px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Τάμπλετ σε οριζόντια διάταξη (Landscape) χωρίς fs-mode */
+  @media (min-width: 768px) and (max-width: 1199px) and (orientation: landscape) {
+    body:not(.fs-mode) main {
+      flex-direction: row;
+      align-items: flex-start;
+      padding: 0 18px;
+    }
+    body:not(.fs-mode) #emulator-container {
+      flex: 1;
+      max-width: calc(100% - 340px);
+      min-height: 460px;
+    }
+    body:not(.fs-mode) #sidebar {
+      width: 310px;
+      flex-shrink: 0;
+    }
+  }
+
+  /* Τάμπλετ σε κάθετη διάταξη (Portrait) χωρίς fs-mode */
+  @media (min-width: 768px) and (max-width: 1199px) and (orientation: portrait) {
+    body:not(.fs-mode) #emulator-container {
+      max-height: 56vh;
+    }
+    body:not(.fs-mode) .custom-gamepad {
+      justify-content: space-between;
+      padding: 18px 24px;
+    }
+  }
+
+  /* Λάπτοπ & Υπολογιστές (Desktop) σε οριζόντια διάταξη */
+  @media (min-width: 1200px) and (orientation: landscape) {
+    body:not(.fs-mode) main {
+      flex-direction: row;
+      align-items: flex-start;
+      padding: 0 20px;
+    }
+    body:not(.fs-mode) #emulator-container {
+      flex: 1;
+      max-width: calc(100% - 400px);
+      min-height: 550px;
+    }
+    body:not(.fs-mode) #sidebar {
+      width: 370px;
+      flex-shrink: 0;
+    }
+    body:not(.fs-mode) .custom-gamepad {
+      flex-direction: column;
+      padding: 20px;
+      gap: 20px;
+    }
+  }
+
+  /* Λάπτοπ & Υπολογιστές σε κάθετη διάταξη (αν περιστραφεί οθόνη) */
+  @media (min-width: 1200px) and (orientation: portrait) {
+    body:not(.fs-mode) main {
+      flex-direction: column;
+      max-width: 960px;
+    }
+    body:not(.fs-mode) #emulator-container {
+      width: 100%;
+      max-height: 62vh;
+    }
+    body:not(.fs-mode) .custom-gamepad {
+      flex-direction: row;
+      justify-content: space-around;
+      padding: 18px 24px;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Plou's Emulator</h1>
+</header>
+
+<main>
+  <div id="emulator-container"></div>
+
+  <div id="sidebar">
+    <div id="status">Αναμονή εγκατάστασης ROM</div>
+
+    <div class="btn-row">
+      <label class="btn" for="romInput">📂 Επιλογή ROM</label>
+      <button class="btn btn-fullscreen" id="fsToggleBtn">⛶ Πλήρης Οθόνη</button>
+    </div>
+    <input type="file" id="romInput" accept=".md,.bin,.gen,.smd,.zip">
+    
+    <div id="consoles">
+      <div class="main-toggle" id="mainToggle">Υποστηριζόμενες Κονσόλες</div>
+      <div class="consoles-wrapper" id="consolesWrapper">
+        
+        <div class="brand-container brand-nintendo">
+          <div class="brand-header">Nintendo</div>
+          <div class="brand-content">
+            <div class="brand-desc">NES, SNES, N64, Game Boy, GBA, NDS.</div>
+            <div class="console-buttons">
+              <span class="console-btn">NES</span><span class="console-btn">SNES</span><span class="console-btn">N64</span><span class="console-btn">Game Boy</span><span class="console-btn">GBA</span><span class="console-btn">NDS</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="brand-container brand-sega">
+          <div class="brand-header">Sega</div>
+          <div class="brand-content">
+            <div class="brand-desc">Mega Drive, Master System, Game Gear, 32X.</div>
+            <div class="console-buttons">
+              <span class="console-btn">Mega Drive</span><span class="console-btn">Master System</span><span class="console-btn">Game Gear</span><span class="console-btn">32X</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="brand-container brand-sony">
+          <div class="brand-header">Sony</div>
+          <div class="brand-content">
+            <div class="brand-desc">PlayStation 1, PSP.</div>
+            <div class="console-buttons">
+              <span class="console-btn">PlayStation 1</span><span class="console-btn">PSP</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="brand-container brand-atari">
+          <div class="brand-header">Atari</div>
+          <div class="brand-content">
+            <div class="brand-desc">Atari 2600, 5200, 7800, Lynx, Jaguar.</div>
+            <div class="console-buttons">
+              <span class="console-btn">2600</span><span class="console-btn">5200</span><span class="console-btn">7800</span><span class="console-btn">Lynx</span><span class="console-btn">Jaguar</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="brand-container brand-arcade">
+          <div class="brand-header">Arcade</div>
+          <div class="brand-content">
+            <div class="brand-desc">MAME, FBNeo, Neo Geo Pocket.</div>
+            <div class="console-buttons">
+              <span class="console-btn">MAME</span><span class="console-btn">FBNeo</span><span class="console-btn">Neo Geo Pocket</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="brand-container brand-other">
+          <div class="brand-header">Υπολογιστές & Άλλα</div>
+          <div class="brand-content">
+            <div class="brand-desc">TurboGrafx-16, WonderSwan, Commodore 64, Amiga, MS-DOS.</div>
+            <div class="console-buttons">
+              <span class="console-btn">TurboGrafx-16</span><span class="console-btn">WonderSwan</span><span class="console-btn">Commodore 64</span><span class="console-btn">Amiga</span><span class="console-btn">MS-DOS</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Custom Gamepad -->
+    <div class="custom-gamepad" id="gamepad">
+      
+      <div class="dpad">
+        <button class="dpad-up-left diag-btn" data-keys="up,left" aria-label="Up Left">↖</button>
+        <button class="dpad-up" data-key="up" aria-label="Up">▲</button>
+        <button class="dpad-up-right diag-btn" data-keys="up,right" aria-label="Up Right">↗</button>
+        <button class="dpad-left" data-key="left" aria-label="Left">◀</button>
+        <div class="dpad-center"></div>
+        <button class="dpad-right" data-key="right" aria-label="Right">▶</button>
+        <button class="dpad-down-left diag-btn" data-keys="down,left" aria-label="Down Left">↙</button>
+        <button class="dpad-down" data-key="down" aria-label="Down">▼</button>
+        <button class="dpad-down-right diag-btn" data-keys="down,right" aria-label="Down Right">↘</button>
+      </div>
+
+      <div class="start-btn-container">
+        <button class="sys-btn-start" data-key="start">START</button>
+        <button class="sys-btn-menu" id="menuToggleBtn" type="button">☰ MENU</button>
+        <button class="exit-fs-btn" id="exitFsBtn">✕ Έξοδος</button>
+      </div>
+
+      <div class="action-group">
+        <div class="action-row">
+          <button class="action-btn" data-key="x">X</button>
+          <button class="action-btn" data-key="y">Y</button>
+          <button class="action-btn" data-key="z">Z</button>
+        </div>
+        <div class="action-row">
+          <button class="action-btn" data-key="a">A</button>
+          <button class="action-btn" data-key="b">B</button>
+          <button class="action-btn" data-key="c">C</button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <p>&copy; 2024 Plou's Emulator. All rights reserved.</p>
+</footer>
+
+<script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+<script>
+(function () {
+  const statusEl = document.getElementById('status');
+
+  EJS_player                  = '#emulator-container';
+  EJS_core                    = 'segaMD';
+  EJS_gameUrl                 = 'Ultimate Mortal Kombat 3 (Europe).md';
+  EJS_pathtodata              = 'https://cdn.emulatorjs.org/stable/data/';
+  EJS_startOnLoaded           = true;
+  EJS_language                = 'en-US';
+  EJS_color                   = '#00f0ff';
+  EJS_backgroundColor         = '#050505';
+  EJS_volume                  = 0.5;
+  EJS_VirtualGamepadSettings  = { enabled: false };
+  
+  EJS_Buttons = {
+    playPause: false, restart: false, mute: false,
+    settings: true, fullscreen: false, saveState: false,
+    loadState: false, gamepad: false, cheat: false,
+    volume: true, screenshot: false
+  };
+
+  function toggleEmulatorMenu() {
+    const menuEl = document.querySelector('#emulator-container .ejs_menu, #emulator-container [class*="ejs_menu"]');
+    if (menuEl && menuEl.style && menuEl.style.display === 'none') {
+      menuEl.style.display = '';
+    }
+    const emu = window.EJS_emulator;
+    if (emu && typeof emu.toggleMenu === 'function') {
+      try {
+        emu.toggleMenu();
+        return;
+      } catch (e) {}
+    }
+    const menuBtn = document.querySelector('#emulator-container .ejs_menu_button, #emulator-container [class*="menu_button"], #emulator-container [title*="Menu"], #emulator-container [aria-label*="Menu"]');
+    if (menuBtn && typeof menuBtn.click === 'function') {
+      menuBtn.click();
+    }
+  }
+
+  document.getElementById('menuToggleBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleEmulatorMenu();
+  });
+
+  // Ανίχνευση τύπου συσκευής & προσανατολισμού
+  function syncDeviceAndOrientation() {
+    const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    const isSmallOrTablet = window.innerWidth < 1200;
+    const isTouchDevice = hasTouch && isSmallOrTablet;
+    const isPortrait = window.innerHeight >= window.innerWidth;
+
+    document.body.classList.toggle('is-touch-device', isTouchDevice);
+    document.body.classList.toggle('is-desktop-device', !isTouchDevice);
+    document.body.classList.toggle('is-portrait', isPortrait);
+    document.body.classList.toggle('is-landscape', !isPortrait);
+  }
+
+  syncDeviceAndOrientation();
+  window.addEventListener('resize', syncDeviceAndOrientation);
+  window.addEventListener('orientationchange', () => setTimeout(syncDeviceAndOrientation, 120));
+
+  // Διαχείριση Πλήρους Οθόνης ανάλογα τον τύπο οθόνης & διάταξη
+  function enterFullscreen() {
+    syncDeviceAndOrientation();
+    document.body.classList.add('fs-mode');
+
+    const isTouchDevice = document.body.classList.contains('is-touch-device');
+    const targetEl = isTouchDevice
+      ? document.documentElement
+      : (document.getElementById('emulator-container') || document.documentElement);
+
+    if (targetEl.requestFullscreen) {
+      targetEl.requestFullscreen().catch(() => {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      });
+    } else if (targetEl.webkitRequestFullscreen) {
+      targetEl.webkitRequestFullscreen();
+    }
+
+    if (screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock('landscape').catch(() => {});
+    }
+
+  }
+
+  function exitFullscreen() {
+    document.body.classList.remove('fs-mode');
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    }
+    if (screen.orientation && screen.orientation.unlock) {
+      try { screen.orientation.unlock(); } catch (e) {}
+    }
+  }
+
+  document.getElementById('fsToggleBtn').addEventListener('click', enterFullscreen);
+  document.getElementById('exitFsBtn').addEventListener('click', exitFullscreen);
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      document.body.classList.remove('fs-mode');
+    }
+  });
+  document.addEventListener('webkitfullscreenchange', () => {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      document.body.classList.remove('fs-mode');
+    }
+  });
+
+  function forceCloseMenuOnceOnStart() {
+    const emu = window.EJS_emulator;
+    if (!emu) return;
+    try {
+      if (emu.menuOpen === true && typeof emu.toggleMenu === 'function') {
+        emu.toggleMenu();
+      }
+      const menuEl = document.querySelector('#emulator-container .ejs_menu, #emulator-container [class*="ejs_menu"]');
+      if (menuEl && menuEl.style) {
+        menuEl.style.display = 'none';
+      }
+    } catch (e) {}
+  }
+
+  window.EJS_onGameStart = () => {
+    statusEl.textContent = 'Το παιχνίδι ξεκίνησε! 🎮';
+    statusEl.style.color = '#00f0ff';
+    syncDeviceAndOrientation();
+    setTimeout(forceCloseMenuOnceOnStart, 120);
+    setTimeout(forceCloseMenuOnceOnStart, 450);
+  };
+
+  window.EJS_onLoadError = (err) => {
+    statusEl.textContent = 'Σφάλμα φόρτωσης ROM.';
+    statusEl.style.color = '#ff4444';
+  };
+
+  document.getElementById('romInput').addEventListener('change', function (e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    statusEl.textContent = 'Φόρτωση: ' + file.name + ' ...';
+    statusEl.style.color = '#888';
+    window.EJS_gameUrl = url;
+    const s = document.querySelector('script[src*="loader.js"]');
+    if (s) {
+      s.remove();
+      const ns = document.createElement('script');
+      ns.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+      document.body.appendChild(ns);
+    }
+  });
+
+  document.getElementById('mainToggle').addEventListener('click', function() {
+    this.classList.toggle('active');
+    document.getElementById('consolesWrapper').classList.toggle('active');
+  });
+
+  document.querySelectorAll('.brand-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const container = header.parentElement;
+      const isActive = container.classList.contains('active');
+      document.querySelectorAll('.brand-container').forEach(c => c.classList.remove('active'));
+      if (!isActive) container.classList.add('active');
+    });
+  });
+
+  // Αντιστοίχιση πλήκτρων Sega Mega Drive για simulateInput του EmulatorJS
+  const STORAGE_KEY = 'plous_emulator_custom_gamepad_v1';
+  const defaultActionMap = {
+    'up': 4,
+    'down': 5,
+    'left': 6,
+    'right': 7,
+    'start': 3,
+    'a': 1,
+    'b': 0,
+    'c': 8,
+    'x': 10,
+    'y': 9,
+    'z': 11
+  };
+
+  function loadButtonMap() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      return Object.assign({}, defaultActionMap, saved);
+    } catch (e) {
+      return Object.assign({}, defaultActionMap);
+    }
+  }
+
+  let buttonMap = loadButtonMap();
+
+  const gamepadButtons = document.querySelectorAll('.custom-gamepad button[data-key], .custom-gamepad button[data-keys]');
+
+  function getBtnKeyIds(btn) {
+    const multi = btn.getAttribute('data-keys');
+    if (multi) {
+      return multi.split(',').map(k => buttonMap[k.trim()]).filter(id => id !== undefined);
+    }
+    const single = btn.getAttribute('data-key');
+    if (single && buttonMap[single] !== undefined) {
+      return [buttonMap[single]];
+    }
+    return [];
+  }
+
+  gamepadButtons.forEach(btn => {
+    const press = (e) => {
+      if (e) e.preventDefault();
+      btn.classList.add('active-dir');
+      const keyIds = getBtnKeyIds(btn);
+      if (window.EJS_emulator && window.EJS_emulator.gameManager) {
+        keyIds.forEach(id => window.EJS_emulator.gameManager.simulateInput(0, id, 1));
+      }
+    };
+
+    const release = (e) => {
+      if (e) e.preventDefault();
+      btn.classList.remove('active-dir');
+      const keyIds = getBtnKeyIds(btn);
+      if (window.EJS_emulator && window.EJS_emulator.gameManager) {
+        keyIds.forEach(id => window.EJS_emulator.gameManager.simulateInput(0, id, 0));
+      }
+    };
+
+    btn.addEventListener('touchstart', press, { passive: false });
+    btn.addEventListener('touchend', release, { passive: false });
+    btn.addEventListener('touchcancel', release, { passive: false });
+
+    btn.addEventListener('mousedown', press);
+    btn.addEventListener('mouseup', release);
+    btn.addEventListener('mouseleave', release);
+  });
+
+})();
+</script>
+
+</body>
+</html>
