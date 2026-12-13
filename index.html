@@ -86,6 +86,24 @@
     gap: 10px;
   }
 
+  .top-controls-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .top-controls-row > .sys-btn-menu,
+  .top-controls-row > label.btn,
+  .top-controls-row > .btn-fullscreen {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 8px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .btn {
     flex: 1;
     background: #1d1d1d;
@@ -252,6 +270,36 @@
     flex-wrap: wrap;
   }
 
+  .stick-mode-switch {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    background: #101419;
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    padding: 2px;
+  }
+  .stick-mode-switch.visible {
+    display: inline-flex;
+  }
+  .stick-mode-btn {
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stick-mode-btn.active {
+    background: var(--accent);
+    color: #050505;
+    box-shadow: 0 0 8px var(--accent-soft);
+  }
+
   .console-badge {
     font-size: 0.72rem;
     font-weight: 700;
@@ -409,14 +457,6 @@
     transition: none;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8), 0 0 14px var(--accent);
   }
-  .analog-label {
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-    color: var(--accent);
-    opacity: 0.85;
-  }
 
   .start-btn-container {
     display: flex;
@@ -462,17 +502,35 @@
     background: #cbd5e1;
     color: #050505;
   }
+  .system-menu-bar {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    align-items: center;
+  }
   .sys-btn-menu {
     background: rgba(148, 163, 184, 0.14);
     color: #e2e8f0;
     border: 1.5px solid #94a3b8;
-    padding: 7px 16px;
-    border-radius: 20px;
-    font-size: 0.78rem;
-    font-weight: bold;
-    letter-spacing: 0.5px;
+    padding: 11px 16px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    transition: all 0.2s;
+  }
+  .sys-menu-wide {
+    flex: 1;
+    border-color: var(--neon);
+    color: var(--neon);
+    background: #0a1416;
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.15);
+  }
+  .sys-menu-wide:hover {
+    background: rgba(0, 240, 255, 0.14);
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
   }
   .sys-btn-menu:active { background: #94a3b8; color: #050505; }
   .sys-btn-pause {
@@ -534,11 +592,20 @@
     align-items: center;
     justify-items: center;
   }
-  .custom-gamepad[data-theme="sony"] .action-group {
+  .custom-gamepad[data-theme="sony"][data-pslayout="ps"] .action-group {
     display: none;
   }
-  .custom-gamepad[data-theme="sony"] .ps-diamond {
+  .custom-gamepad[data-theme="sony"][data-pslayout="ps"] .ps-diamond {
     display: grid;
+  }
+  .custom-gamepad[data-theme="sony"][data-pslayout="smd"] .ps-diamond {
+    display: none;
+  }
+  .custom-gamepad[data-theme="sony"][data-pslayout="smd"] .action-group {
+    display: flex;
+  }
+  .custom-gamepad[data-pslayout="smd"] .shoulder-bar.visible {
+    display: none !important;
   }
 
   .ps-btn {
@@ -648,7 +715,9 @@
   body.fs-mode footer,
   body.fs-mode #status,
   body.fs-mode .btn-row,
+  body.fs-mode .top-controls-row,
   body.fs-mode #consoles,
+  body.fs-mode .system-menu-bar,
   body.fs-mode .gamepad-top-bar {
     display: none !important;
   }
@@ -823,9 +892,10 @@
   <div id="sidebar">
     <div id="status">Επίλεξε κονσόλα από τη λίστα και στη συνέχεια ROM</div>
 
-    <div class="btn-row">
+    <div class="top-controls-row">
+      <button type="button" class="sys-btn-menu sys-menu-wide" id="ejsMenuToggleBtn">☰ ΜΕΝΟΥ ΣΥΣΤΗΜΑΤΟΣ</button>
       <label class="btn" for="romInput">📂 Επιλογή ROM</label>
-      <button class="btn btn-fullscreen" id="fsToggleBtn">⛶ Πλήρης Οθόνη</button>
+      <button type="button" class="btn btn-fullscreen" id="fsToggleBtn">⛶ Πλήρης Οθόνη</button>
     </div>
     <input type="file" id="romInput">
 
@@ -915,11 +985,23 @@
       </div>
     </div>
 
+
+
     <!-- Custom Gamepad (εμφανίζεται μόνο αφού επιλεγεί κονσόλα) -->
     <div class="custom-gamepad" id="gamepad" data-theme="sega">
 
       <div class="gamepad-top-bar">
         <span class="console-badge" id="gamepadConsoleBadge"></span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="stick-mode-switch" id="psLayoutSwitch" role="group" aria-label="Διάταξη κουμπιών PS1">
+            <button type="button" class="stick-mode-btn active" id="psLayoutDefaultBtn" data-pslayout="ps">PS1</button>
+            <button type="button" class="stick-mode-btn" id="psLayoutSmdBtn" data-pslayout="smd">SMD</button>
+          </div>
+          <div class="stick-mode-switch" id="stickModeSwitch" role="group" aria-label="Επιλογή βελών ή μοχλού">
+            <button type="button" class="stick-mode-btn active" id="modeDpadBtn" data-mode="dpad">Βελάκια</button>
+            <button type="button" class="stick-mode-btn" id="modeAnalogBtn" data-mode="analog">Μοχλός</button>
+          </div>
+        </div>
       </div>
 
       <div class="shoulder-bar" id="shoulderBar">
@@ -947,14 +1029,13 @@
             <div class="analog-ring"></div>
             <div class="analog-knob" id="analogKnob"></div>
           </div>
-          <span class="analog-label">ΜΟΧΛΟΣ</span>
         </div>
 
         <div class="start-btn-container">
           <button type="button" class="sys-btn-start" id="startBtn">START</button>
           <button type="button" class="sys-btn-select" id="selectBtn">SELECT</button>
           <button type="button" class="sys-btn-menu sys-btn-pause" id="pauseToggleBtn">⏸ PAUSE</button>
-          <button type="button" class="sys-btn-menu" id="menuToggleBtn">☰ MENU</button>
+          <button type="button" class="sys-btn-menu" id="resetStartBtn">↺ ΑΡΧΗ</button>
           <button type="button" class="exit-fs-btn" id="exitFsBtn">✕ Έξοδος</button>
         </div>
 
@@ -998,6 +1079,10 @@
   const badgeEl = document.getElementById('gamepadConsoleBadge');
   const dpadBox = document.getElementById('dpadBox');
   const analogStickBox = document.getElementById('analogStickBox');
+  const stickModeSwitch = document.getElementById('stickModeSwitch');
+  const modeDpadBtn = document.getElementById('modeDpadBtn');
+  const modeAnalogBtn = document.getElementById('modeAnalogBtn');
+  let currentStickMode = 'dpad';
   const analogBase = document.getElementById('analogBase');
   const analogKnob = document.getElementById('analogKnob');
   const shoulderBarEl = document.getElementById('shoulderBar');
@@ -1021,7 +1106,14 @@
       border: 'rgba(0, 120, 255, 0.75)',
       useAnalogStick: false,
       hasSelect: false,
-      slots: { top1: { label: 'X', id: 9 }, top2: { label: 'Y', id: 1 }, top3: { label: 'Z', id: 11 }, bot1: { label: 'A', id: 0 }, bot2: { label: 'B', id: 8 }, bot3: { label: 'C', id: 10 } },
+      slots: {
+        top1: { label: 'X', id: 10 },
+        top2: { label: 'Y', id: 9 },
+        top3: { label: 'Z', id: 11 },
+        bot1: { label: 'A', id: 1 },
+        bot2: { label: 'B', id: 0 },
+        bot3: { label: 'C', id: 8 }
+      },
       shouldersLeft: [],
       shouldersRight: []
     },
@@ -1065,7 +1157,16 @@
       border: 'rgba(59, 130, 246, 0.75)',
       useAnalogStick: true,
       hasSelect: true,
-      psMap: { tri: 9, sq: 1, cir: 8, cross: 0 },
+      allowSmdLayout: true,
+      psMap: { sq: 1, cross: 0, cir: 8, tri: 9 },
+      smdSlots: {
+        top1: { label: 'X', id: 1 },
+        top2: { label: 'Y', id: 9 },
+        top3: { label: 'Z', id: 11 },
+        bot1: { label: 'A', id: 0 },
+        bot2: { label: 'B', id: 8 },
+        bot3: { label: 'C', id: 13 }
+      },
       slots: {},
       shouldersLeft: [{ label: 'L1', id: 10 }, { label: 'L2', id: 12 }],
       shouldersRight: [{ label: 'R1', id: 11 }, { label: 'R2', id: 13 }]
@@ -1371,28 +1472,83 @@
     resetAnalogStick();
   });
 
-  function applyGamepadForConsole(core, consoleName) {
+  function syncStickOrDpadVisibility() {
+    if (!activeProfile) return;
+    const supportsStickChoice = Boolean(activeProfile.useAnalogStick);
+    stickModeSwitch.classList.toggle('visible', supportsStickChoice);
+
+    if (!supportsStickChoice) {
+      currentStickMode = 'dpad';
+      modeDpadBtn.classList.add('active');
+      modeAnalogBtn.classList.remove('active');
+      dpadBox.classList.remove('hidden-stick');
+      analogStickBox.classList.remove('visible');
+      return;
+    }
+
+    const useAnalog = currentStickMode === 'analog';
+    modeDpadBtn.classList.toggle('active', !useAnalog);
+    modeAnalogBtn.classList.toggle('active', useAnalog);
+    dpadBox.classList.toggle('hidden-stick', useAnalog);
+    analogStickBox.classList.toggle('visible', useAnalog);
+  }
+
+  function setStickMode(mode) {
+    if (mode !== 'dpad' && mode !== 'analog') return;
     resetAnalogStick();
-    const profile = CONSOLE_PROFILES[core] || DEFAULT_PROFILE;
-    activeProfile = profile;
+    activeStickDirs.forEach(dir => {
+      if (DIR_IDS[dir] !== undefined) sendKeyId(DIR_IDS[dir], 0);
+    });
+    currentStickMode = mode;
+    syncStickOrDpadVisibility();
+  }
 
-    gamepadEl.classList.add('active-gamepad');
-    gamepadEl.setAttribute('data-theme', profile.theme);
-    gamepadEl.style.setProperty('--accent', profile.accent);
-    gamepadEl.style.setProperty('--accent-soft', profile.soft);
-    gamepadEl.style.setProperty('--accent-border', profile.border);
+  modeDpadBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setStickMode('dpad');
+  });
 
-    badgeEl.textContent = consoleName;
+  modeAnalogBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setStickMode('analog');
+  });
 
-    const usesStick = Boolean(profile.useAnalogStick);
-    dpadBox.classList.toggle('hidden-stick', usesStick);
-    analogStickBox.classList.toggle('visible', usesStick);
+  const psLayoutSwitch = document.getElementById('psLayoutSwitch');
+  const psLayoutDefaultBtn = document.getElementById('psLayoutDefaultBtn');
+  const psLayoutSmdBtn = document.getElementById('psLayoutSmdBtn');
+  let currentPsLayout = 'ps';
 
-    selectBtn.classList.toggle('hidden-select', !profile.hasSelect);
+  function getActiveSlots(profile) {
+    if (!profile) return {};
+    if (profile.allowSmdLayout && currentPsLayout === 'smd' && profile.smdSlots) {
+      return profile.smdSlots;
+    }
+    return profile.slots || {};
+  }
 
+  function renderCurrentLayout() {
+    if (!activeProfile) return;
+    const supportsSmd = Boolean(activeProfile.allowSmdLayout);
+    psLayoutSwitch.classList.toggle('visible', supportsSmd);
+
+    const useSmdOnPs = supportsSmd && currentPsLayout === 'smd';
+    psLayoutDefaultBtn.classList.toggle('active', !useSmdOnPs);
+    psLayoutSmdBtn.classList.toggle('active', useSmdOnPs);
+
+    gamepadEl.setAttribute('data-pslayout', useSmdOnPs ? 'smd' : 'ps');
+
+    if (useSmdOnPs) {
+      gamepadEl.setAttribute('data-theme', 'sega');
+    } else {
+      gamepadEl.setAttribute('data-theme', activeProfile.theme);
+    }
+
+    const slotsMap = getActiveSlots(activeProfile);
     document.querySelectorAll('#actionGroup .action-btn').forEach(btn => {
       const slotKey = btn.getAttribute('data-slot');
-      const slotCfg = profile.slots[slotKey];
+      const slotCfg = slotsMap[slotKey];
       if (slotCfg) {
         btn.classList.remove('hidden-slot');
         btn.textContent = slotCfg.label;
@@ -1400,6 +1556,43 @@
         btn.classList.add('hidden-slot');
       }
     });
+  }
+
+  psLayoutDefaultBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    currentPsLayout = 'ps';
+    renderCurrentLayout();
+  });
+
+  psLayoutSmdBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    currentPsLayout = 'smd';
+    renderCurrentLayout();
+  });
+
+  function applyGamepadForConsole(core, consoleName) {
+    resetAnalogStick();
+    const profile = CONSOLE_PROFILES[core] || DEFAULT_PROFILE;
+    activeProfile = profile;
+    currentStickMode = 'dpad';
+    currentPsLayout = 'ps';
+
+    gamepadEl.classList.add('active-gamepad');
+    gamepadEl.setAttribute('data-pslayout', 'ps');
+    gamepadEl.setAttribute('data-theme', profile.theme);
+    gamepadEl.style.setProperty('--accent', profile.accent);
+    gamepadEl.style.setProperty('--accent-soft', profile.soft);
+    gamepadEl.style.setProperty('--accent-border', profile.border);
+
+    badgeEl.textContent = consoleName;
+
+    syncStickOrDpadVisibility();
+
+    selectBtn.classList.toggle('hidden-select', !profile.hasSelect);
+
+    renderCurrentLayout();
 
     shoulderLeftGroup.innerHTML = '';
     shoulderRightGroup.innerHTML = '';
@@ -1430,7 +1623,8 @@
     bindHoldEvents(btn, () => {
       if (!activeProfile) return [];
       const slotKey = btn.getAttribute('data-slot');
-      const slotCfg = activeProfile.slots[slotKey];
+      const slotsMap = getActiveSlots(activeProfile);
+      const slotCfg = slotsMap[slotKey];
       return slotCfg ? [slotCfg.id] : [];
     });
   });
@@ -1455,56 +1649,178 @@
     volume: true, screenshot: false
   };
 
-  function toggleEmulatorMenu() {
-    const menuBar = document.querySelector('#emulator-container .ejs_menu_bar');
-    if (menuBar) {
-      const isHidden = menuBar.classList.contains('ejs_menu_bar_hidden') || menuBar.style.display === 'none' || getComputedStyle(menuBar).opacity === '0';
-      if (isHidden) {
-        menuBar.classList.remove('ejs_menu_bar_hidden');
-        menuBar.style.display = 'flex';
-        menuBar.style.opacity = '1';
-        menuBar.style.pointerEvents = 'auto';
-      } else {
-        menuBar.classList.add('ejs_menu_bar_hidden');
-        menuBar.style.opacity = '0';
-        menuBar.style.pointerEvents = 'none';
-      }
+  function resetToStartSelection() {
+    if (document.body.classList.contains('fs-mode')) {
+      exitFullscreen();
     }
 
-    const settingsBtn = Array.from(document.querySelectorAll('#emulator-container .ejs_menu_button')).find(el => {
-      const style = getComputedStyle(el);
-      const label = ((el.getAttribute('title') || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.className || '')).toLowerCase();
-      return style.display !== 'none' && !el.hidden && label.includes('setting');
-    });
-    if (settingsBtn) {
-      settingsBtn.click();
+    resetAnalogStick();
+
+    const emu = window.EJS_emulator;
+    if (emu) {
+      try {
+        if (typeof emu.pause === 'function') emu.pause();
+      } catch (e) {}
     }
+
+    const container = document.getElementById('emulator-container');
+    if (container) container.innerHTML = '';
+    window.EJS_emulator = undefined;
+    window.EJS_gameUrl = undefined;
+    window.EJS_gameName = undefined;
+
+    if (currentBlobUrl) {
+      URL.revokeObjectURL(currentBlobUrl);
+      currentBlobUrl = null;
+    }
+
+    const romInput = document.getElementById('romInput');
+    if (romInput) romInput.value = '';
+
+    selectedCore = null;
+    selectedConsoleName = null;
+    activeProfile = null;
+    currentStickMode = 'dpad';
+
+    document.querySelectorAll('.console-btn').forEach(b => b.classList.remove('selected-console'));
+    gamepadEl.classList.remove('active-gamepad');
+
+    const pauseBtn = document.getElementById('pauseToggleBtn');
+    if (pauseBtn) pauseBtn.textContent = '⏸ PAUSE';
+
+    const mainToggle = document.getElementById('mainToggle');
+    const consolesWrapper = document.getElementById('consolesWrapper');
+    if (mainToggle && consolesWrapper) {
+      mainToggle.classList.add('active');
+      consolesWrapper.classList.add('active');
+    }
+
+    statusEl.textContent = 'Επίλεξε κονσόλα από τη λίστα και στη συνέχεια ROM';
+    statusEl.style.color = '#888';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function syncPauseButtonLabel() {
+    const emu = window.EJS_emulator;
+    const pauseBtn = document.getElementById('pauseToggleBtn');
+    if (!pauseBtn || !emu) return;
+    const isPaused = Boolean(
+      emu.paused ||
+      (emu.gameManager && emu.gameManager.paused)
+    );
+    pauseBtn.textContent = isPaused ? '▶ RESUME' : '⏸ PAUSE';
   }
 
   function toggleEmulatorPause() {
     const emu = window.EJS_emulator;
     const pauseBtn = document.getElementById('pauseToggleBtn');
-    if (emu && typeof emu.togglePause === 'function') {
+    const currentlyPaused = Boolean(
+      emu && (emu.paused || (emu.gameManager && emu.gameManager.paused))
+    );
+
+    if (emu) {
       try {
-        emu.togglePause();
-        if (pauseBtn) {
-          const isPaused = Boolean(emu.paused);
-          pauseBtn.textContent = isPaused ? '▶ RESUME' : '⏸ PAUSE';
+        if (!currentlyPaused && typeof emu.pause === 'function') {
+          emu.pause();
+          setTimeout(syncPauseButtonLabel, 50);
+          return;
         }
-        return;
+        if (currentlyPaused && typeof emu.play === 'function') {
+          emu.play();
+          setTimeout(syncPauseButtonLabel, 50);
+          return;
+        }
+        if (typeof emu.togglePause === 'function') {
+          emu.togglePause();
+          setTimeout(syncPauseButtonLabel, 50);
+          return;
+        }
       } catch (e) {}
-    }
-    if (emu && emu.gameManager && typeof emu.gameManager.togglePause === 'function') {
+
       try {
-        emu.gameManager.togglePause();
-        return;
+        if (emu.gameManager) {
+          if (!currentlyPaused && typeof emu.gameManager.pause === 'function') {
+            emu.gameManager.pause();
+            setTimeout(syncPauseButtonLabel, 50);
+            return;
+          }
+          if (currentlyPaused && typeof emu.gameManager.resume === 'function') {
+            emu.gameManager.resume();
+            setTimeout(syncPauseButtonLabel, 50);
+            return;
+          }
+          if (typeof emu.gameManager.togglePause === 'function') {
+            emu.gameManager.togglePause();
+            setTimeout(syncPauseButtonLabel, 50);
+            return;
+          }
+        }
       } catch (e) {}
     }
+
     const ejsPauseBtn = document.querySelector('#emulator-container .ejs_play_pause_button, #emulator-container [class*="play_pause"], #emulator-container [title*="Pause"], #emulator-container [aria-label*="Pause"], #emulator-container [title*="Play"], #emulator-container [aria-label*="Play"]');
     if (ejsPauseBtn && typeof ejsPauseBtn.click === 'function') {
       ejsPauseBtn.click();
+      setTimeout(syncPauseButtonLabel, 50);
+      return;
+    }
+
+    // Fallback: toggle pause state flag if exposed or dispatch Space key to canvas/window
+    if (emu) {
+      emu.paused = !currentlyPaused;
+      if (emu.gameManager) emu.gameManager.paused = !currentlyPaused;
+    }
+    const target = document.querySelector('#emulator-container canvas') || window;
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', keyCode: 32, which: 32, bubbles: true }));
+    setTimeout(() => {
+      target.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', code: 'Space', keyCode: 32, which: 32, bubbles: true }));
+      if (pauseBtn) {
+        pauseBtn.textContent = !currentlyPaused ? '▶ RESUME' : '⏸ PAUSE';
+      }
+    }, 60);
+  }
+
+  function toggleEmulatorMenuBar() {
+    const container = document.getElementById('emulator-container');
+    if (!container) return;
+    const menuBar = container.querySelector('.ejs_menu_bar');
+    const emu = window.EJS_emulator;
+
+    if (menuBar) {
+      const isHidden =
+        menuBar.classList.contains('ejs_menu_bar_hidden') ||
+        window.getComputedStyle(menuBar).display === 'none' ||
+        window.getComputedStyle(menuBar).opacity === '0' ||
+        window.getComputedStyle(menuBar).visibility === 'hidden';
+
+      if (isHidden) {
+        menuBar.classList.remove('ejs_menu_bar_hidden');
+        menuBar.style.display = 'flex';
+        menuBar.style.opacity = '1';
+        menuBar.style.visibility = 'visible';
+        menuBar.style.pointerEvents = 'auto';
+      } else {
+        menuBar.classList.add('ejs_menu_bar_hidden');
+        menuBar.style.display = '';
+        menuBar.style.opacity = '';
+        menuBar.style.visibility = '';
+      }
+      return;
+    }
+
+    if (emu && typeof emu.openMenu === 'function') {
+      emu.openMenu();
+    } else if (emu && emu.menuOpen !== undefined) {
+      emu.menuOpen = !emu.menuOpen;
     }
   }
+
+  document.getElementById('ejsMenuToggleBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleEmulatorMenuBar();
+  });
 
   document.getElementById('pauseToggleBtn').addEventListener('click', (e) => {
     e.preventDefault();
@@ -1512,10 +1828,10 @@
     toggleEmulatorPause();
   });
 
-  document.getElementById('menuToggleBtn').addEventListener('click', (e) => {
+  document.getElementById('resetStartBtn').addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    toggleEmulatorMenu();
+    resetToStartSelection();
   });
 
   function syncDeviceAndOrientation() {
@@ -1586,23 +1902,17 @@
     }
   });
 
-  function forceCloseMenuOnceOnStart() {
-    const emu = window.EJS_emulator;
-    if (!emu) return;
-    try {
-      const menuBar = document.querySelector('#emulator-container .ejs_menu_bar');
-      if (menuBar) {
-        menuBar.classList.add('ejs_menu_bar_hidden');
-      }
-    } catch (e) {}
-  }
-
   window.EJS_onGameStart = () => {
     statusEl.textContent = '[' + (selectedConsoleName || 'Emulator') + '] Το παιχνίδι ξεκίνησε! 🎮';
     statusEl.style.color = '#00f0ff';
     syncDeviceAndOrientation();
-    setTimeout(forceCloseMenuOnceOnStart, 120);
-    setTimeout(forceCloseMenuOnceOnStart, 450);
+    try {
+      const menuBar = document.querySelector('#emulator-container .ejs_menu_bar');
+      if (menuBar) {
+        menuBar.classList.remove('ejs_menu_bar_hidden');
+        menuBar.style.display = '';
+      }
+    } catch (e) {}
   };
 
   window.EJS_onLoadError = () => {
@@ -1611,7 +1921,8 @@
   };
 
   document.querySelectorAll('.console-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
       document.querySelectorAll('.console-btn').forEach(b => b.classList.remove('selected-console'));
       btn.classList.add('selected-console');
       selectedCore = btn.getAttribute('data-core');
@@ -1656,9 +1967,13 @@
     document.body.appendChild(ns);
   });
 
-  document.getElementById('mainToggle').addEventListener('click', function() {
-    this.classList.toggle('active');
-    document.getElementById('consolesWrapper').classList.toggle('active');
+  document.getElementById('mainToggle').addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const wrapper = document.getElementById('consolesWrapper');
+    const willOpen = !wrapper.classList.contains('active');
+    this.classList.toggle('active', willOpen);
+    wrapper.classList.toggle('active', willOpen);
   });
 
   document.querySelectorAll('.brand-header').forEach(header => {
