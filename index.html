@@ -254,9 +254,9 @@
     box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
   }
   .dpad button {
-    background: #333;
-    border: none;
-    color: #aaa;
+    background: rgba(0, 240, 255, 0.12);
+    border: 1.5px solid rgba(0, 240, 255, 0.75);
+    color: #00f0ff;
     font-size: 0.95rem;
     cursor: pointer;
     border-radius: 4px;
@@ -264,12 +264,12 @@
     justify-content: center;
     align-items: center;
     -webkit-tap-highlight-color: transparent;
-    transition: transform 0.05s, background 0.1s;
+    transition: transform 0.05s, background 0.1s, box-shadow 0.1s;
   }
   .dpad button.diag-btn {
-    background: #193238;
-    color: var(--neon);
-    border: 1px solid rgba(0, 240, 255, 0.55);
+    background: rgba(72, 202, 228, 0.08);
+    color: #48cae4;
+    border: 1.5px solid rgba(72, 202, 228, 0.45);
     font-size: 0.92rem;
     font-weight: 700;
   }
@@ -298,9 +298,9 @@
     gap: 8px;
   }
   .sys-btn-start {
-    background: #1a1a1a;
-    color: var(--neon);
-    border: 1px solid var(--neon);
+    background: rgba(0, 240, 255, 0.14);
+    color: #00f0ff;
+    border: 1.5px solid #00f0ff;
     padding: 10px 20px;
     border-radius: 24px;
     font-size: 0.85rem;
@@ -310,27 +310,40 @@
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.05s;
   }
-  .sys-btn-start:active { background: var(--neon); color: #000; transform: scale(0.92); }
+  .sys-btn-start:active,
+  .sys-btn-start.active-dir {
+    background: #00f0ff;
+    color: #050505;
+    box-shadow: 0 0 14px #00f0ff;
+    transform: scale(0.92);
+  }
   .sys-btn-menu {
-    background: #141414;
-    color: #eee;
-    border: 1px solid var(--neon);
+    background: rgba(148, 163, 184, 0.14);
+    color: #e2e8f0;
+    border: 1.5px solid #94a3b8;
     padding: 7px 16px;
     border-radius: 20px;
     font-size: 0.78rem;
     font-weight: bold;
     letter-spacing: 0.5px;
     cursor: pointer;
-    box-shadow: 0 0 6px rgba(0, 240, 255, 0.25);
+    box-shadow: 0 0 6px rgba(148, 163, 184, 0.25);
     -webkit-tap-highlight-color: transparent;
   }
-  .sys-btn-menu:active { background: var(--neon); color: #000; }
+  .sys-btn-menu:active { background: #94a3b8; color: #050505; }
+  .sys-btn-pause {
+    background: rgba(255, 190, 11, 0.15);
+    border-color: #ffbe0b;
+    color: #ffd166;
+    box-shadow: 0 0 6px rgba(255, 190, 11, 0.3);
+  }
+  .sys-btn-pause:active { background: #ffbe0b; color: #050505; }
 
   .exit-fs-btn {
     display: none;
-    background: rgba(255, 68, 68, 0.2);
-    color: #ff6666;
-    border: 1px solid #ff4444;
+    background: rgba(255, 77, 109, 0.16);
+    color: #ff8fa3;
+    border: 1px solid #ff4d6d;
     padding: 6px 14px;
     border-radius: 16px;
     font-size: 0.75rem;
@@ -368,17 +381,58 @@
     transform: scale(0.92);
   }
 
-  /* Διαφοροποίηση των A, B, C από τα X, Y, Z */
-  .action-row:last-child .action-btn {
-    background: #111;
-    border-color: #444;
-    box-shadow: none;
-    color: #ccc;
+  /* Χρωματισμός κουμπιών δράσης (X, Y, Z & A, B, C) */
+  .action-btn {
+    border-width: 1.5px;
   }
-  .action-row:last-child .action-btn:active {
-    background: #444;
-    color: #fff;
-    box-shadow: 0 0 10px #444;
+  .action-btn[data-key="x"] { background: rgba(255, 77, 109, 0.16); border-color: #ff4d6d; color: #ff8fa3; box-shadow: 0 0 8px rgba(255, 77, 109, 0.35); }
+  .action-btn[data-key="y"] { background: rgba(56, 189, 248, 0.16); border-color: #38bdf8; color: #7dd3fc; box-shadow: 0 0 8px rgba(56, 189, 248, 0.35); }
+  .action-btn[data-key="z"] { background: rgba(250, 204, 21, 0.16); border-color: #facc15; color: #fde047; box-shadow: 0 0 8px rgba(250, 204, 21, 0.35); }
+
+  .action-btn[data-key="a"] { background: rgba(16, 185, 129, 0.15); border-color: #10b981; color: #6ee7b7; box-shadow: 0 0 8px rgba(16, 185, 129, 0.35); }
+  .action-btn[data-key="b"] { background: rgba(249, 115, 22, 0.15); border-color: #f97316; color: #fdba74; box-shadow: 0 0 8px rgba(249, 115, 22, 0.35); }
+  .action-btn[data-key="c"] { background: rgba(168, 85, 247, 0.15); border-color: #a855f7; color: #d8b4fe; box-shadow: 0 0 8px rgba(168, 85, 247, 0.35); }
+
+  .action-btn:active,
+  .action-btn.active-dir {
+    color: #050505;
+    transform: scale(0.92);
+  }
+  .action-btn[data-key="x"]:active,
+  .action-btn[data-key="x"].active-dir {
+    background: #ff4d6d;
+    border-color: #ff4d6d;
+    box-shadow: 0 0 14px #ff4d6d;
+  }
+  .action-btn[data-key="y"]:active,
+  .action-btn[data-key="y"].active-dir {
+    background: #38bdf8;
+    border-color: #38bdf8;
+    box-shadow: 0 0 14px #38bdf8;
+  }
+  .action-btn[data-key="z"]:active,
+  .action-btn[data-key="z"].active-dir {
+    background: #facc15;
+    border-color: #facc15;
+    box-shadow: 0 0 14px #facc15;
+  }
+  .action-btn[data-key="a"]:active,
+  .action-btn[data-key="a"].active-dir {
+    background: #10b981;
+    border-color: #10b981;
+    box-shadow: 0 0 14px #10b981;
+  }
+  .action-btn[data-key="b"]:active,
+  .action-btn[data-key="b"].active-dir {
+    background: #f97316;
+    border-color: #f97316;
+    box-shadow: 0 0 14px #f97316;
+  }
+  .action-btn[data-key="c"]:active,
+  .action-btn[data-key="c"].active-dir {
+    background: #a855f7;
+    border-color: #a855f7;
+    box-shadow: 0 0 14px #a855f7;
   }
 
   footer {
@@ -452,14 +506,7 @@
 
   body.fs-mode .dpad button,
   body.fs-mode .action-btn {
-    background: rgba(12, 18, 22, 0.82);
-    border-color: rgba(0, 240, 255, 0.85);
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.75);
-  }
-  
-  body.fs-mode .action-row:last-child .action-btn {
-    background: rgba(12, 18, 22, 0.82);
-    border-color: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(4px);
   }
 
   body.fs-mode .start-btn-container {
@@ -689,6 +736,7 @@
 
       <div class="start-btn-container">
         <button class="sys-btn-start" data-key="start">START</button>
+        <button class="sys-btn-menu sys-btn-pause" id="pauseToggleBtn" type="button">⏸ PAUSE</button>
         <button class="sys-btn-menu" id="menuToggleBtn" type="button">☰ MENU</button>
         <button class="exit-fs-btn" id="exitFsBtn">✕ Έξοδος</button>
       </div>
@@ -742,22 +790,66 @@
   };
 
   function toggleEmulatorMenu() {
-    const menuEl = document.querySelector('#emulator-container .ejs_menu, #emulator-container [class*="ejs_menu"]');
-    if (menuEl && menuEl.style && menuEl.style.display === 'none') {
-      menuEl.style.display = '';
-    }
     const emu = window.EJS_emulator;
-    if (emu && typeof emu.toggleMenu === 'function') {
+    if (!emu) return;
+
+    // Εμφάνιση της μπάρας εργαλείων / μενού του EmulatorJS χωρίς πάτημα κρυφών κουμπιών (όπως το Restart)
+    const menuBar = document.querySelector('#emulator-container .ejs_menu_bar');
+    if (menuBar) {
+      const isHidden = menuBar.classList.contains('ejs_menu_bar_hidden') || menuBar.style.display === 'none' || getComputedStyle(menuBar).opacity === '0';
+      if (isHidden) {
+        menuBar.classList.remove('ejs_menu_bar_hidden');
+        menuBar.style.display = 'flex';
+        menuBar.style.opacity = '1';
+        menuBar.style.pointerEvents = 'auto';
+      } else {
+        menuBar.classList.add('ejs_menu_bar_hidden');
+        menuBar.style.opacity = '0';
+        menuBar.style.pointerEvents = 'none';
+      }
+    }
+
+    // Άνοιγμα/κλείσιμο του παραθύρου ρυθμίσεων (Settings) αν υπάρχει ορατό κουμπί ρυθμίσεων
+    const settingsBtn = Array.from(document.querySelectorAll('#emulator-container .ejs_menu_button')).find(el => {
+      const style = getComputedStyle(el);
+      const label = ((el.getAttribute('title') || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.className || '')).toLowerCase();
+      return style.display !== 'none' && !el.hidden && label.includes('setting');
+    });
+    if (settingsBtn) {
+      settingsBtn.click();
+    }
+  }
+
+  function toggleEmulatorPause() {
+    const emu = window.EJS_emulator;
+    const pauseBtn = document.getElementById('pauseToggleBtn');
+    if (emu && typeof emu.togglePause === 'function') {
       try {
-        emu.toggleMenu();
+        emu.togglePause();
+        if (pauseBtn) {
+          const isPaused = Boolean(emu.paused);
+          pauseBtn.textContent = isPaused ? '▶ RESUME' : '⏸ PAUSE';
+        }
         return;
       } catch (e) {}
     }
-    const menuBtn = document.querySelector('#emulator-container .ejs_menu_button, #emulator-container [class*="menu_button"], #emulator-container [title*="Menu"], #emulator-container [aria-label*="Menu"]');
-    if (menuBtn && typeof menuBtn.click === 'function') {
-      menuBtn.click();
+    if (emu && emu.gameManager && typeof emu.gameManager.togglePause === 'function') {
+      try {
+        emu.gameManager.togglePause();
+        return;
+      } catch (e) {}
+    }
+    const ejsPauseBtn = document.querySelector('#emulator-container .ejs_play_pause_button, #emulator-container [class*="play_pause"], #emulator-container [title*="Pause"], #emulator-container [aria-label*="Pause"], #emulator-container [title*="Play"], #emulator-container [aria-label*="Play"]');
+    if (ejsPauseBtn && typeof ejsPauseBtn.click === 'function') {
+      ejsPauseBtn.click();
     }
   }
+
+  document.getElementById('pauseToggleBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleEmulatorPause();
+  });
 
   document.getElementById('menuToggleBtn').addEventListener('click', (e) => {
     e.preventDefault();
@@ -839,12 +931,9 @@
     const emu = window.EJS_emulator;
     if (!emu) return;
     try {
-      if (emu.menuOpen === true && typeof emu.toggleMenu === 'function') {
-        emu.toggleMenu();
-      }
-      const menuEl = document.querySelector('#emulator-container .ejs_menu, #emulator-container [class*="ejs_menu"]');
-      if (menuEl && menuEl.style) {
-        menuEl.style.display = 'none';
+      const menuBar = document.querySelector('#emulator-container .ejs_menu_bar');
+      if (menuBar) {
+        menuBar.classList.add('ejs_menu_bar_hidden');
       }
     } catch (e) {}
   }
