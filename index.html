@@ -2168,7 +2168,7 @@
     });
   }
 
-  const KEYMAP_STORAGE_KEY = 'plous_emulator_keymap_v1';
+  const KEYMAP_STORAGE_PREFIX = 'plous_emulator_keymap_v2_';
   const DEFAULT_KEYMAP = {
     4: 'ArrowUp',
     5: 'ArrowDown',
@@ -2186,26 +2186,273 @@
     3: 'Enter'
   };
 
-  const INPUT_LABELS = [
+  const CONSOLE_KEY_LABELS = {
+    segaMD: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 1, label: 'Κουμπί A' },
+      { id: 0, label: 'Κουμπί B' },
+      { id: 8, label: 'Κουμπί C' },
+      { id: 10, label: 'Κουμπί X' },
+      { id: 9, label: 'Κουμπί Y' },
+      { id: 11, label: 'Κουμπί Z' },
+      { id: 3, label: 'START' }
+    ],
+    sega32x: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί A' },
+      { id: 8, label: 'Κουμπί B' },
+      { id: 10, label: 'Κουμπί C' },
+      { id: 9, label: 'Κουμπί X' },
+      { id: 1, label: 'Κουμπί Y' },
+      { id: 11, label: 'Κουμπί Z' },
+      { id: 3, label: 'START' }
+    ],
+    segaMS: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί 1' },
+      { id: 8, label: 'Κουμπί 2' },
+      { id: 3, label: 'START / PAUSE' }
+    ],
+    segaGG: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί 1' },
+      { id: 8, label: 'Κουμπί 2' },
+      { id: 3, label: 'START' }
+    ],
+    psx: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Σταυρός (×)' },
+      { id: 8, label: 'Κύκλος (○)' },
+      { id: 1, label: 'Τετράγωνο (□)' },
+      { id: 9, label: 'Τρίγωνο (△)' },
+      { id: 10, label: 'L1' },
+      { id: 11, label: 'R1' },
+      { id: 12, label: 'L2' },
+      { id: 13, label: 'R2' },
+      { id: 2, label: 'SELECT' },
+      { id: 3, label: 'START' }
+    ],
+    psp: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Σταυρός (×)' },
+      { id: 8, label: 'Κύκλος (○)' },
+      { id: 1, label: 'Τετράγωνο (□)' },
+      { id: 9, label: 'Τρίγωνο (△)' },
+      { id: 10, label: 'L' },
+      { id: 11, label: 'R' },
+      { id: 2, label: 'SELECT' },
+      { id: 3, label: 'START' }
+    ],
+    snes: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί B' },
+      { id: 8, label: 'Κουμπί A' },
+      { id: 1, label: 'Κουμπί Y' },
+      { id: 9, label: 'Κουμπί X' },
+      { id: 10, label: 'L' },
+      { id: 11, label: 'R' },
+      { id: 2, label: 'SELECT' },
+      { id: 3, label: 'START' }
+    ],
+    n64: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί B' },
+      { id: 8, label: 'Κουμπί A' },
+      { id: 1, label: 'C-Αριστερά' },
+      { id: 9, label: 'C-Πάνω' },
+      { id: 11, label: 'C-Δεξιά' },
+      { id: 10, label: 'C-Κάτω' },
+      { id: 12, label: 'Z Trigger' },
+      { id: 10, label: 'L' },
+      { id: 11, label: 'R' },
+      { id: 3, label: 'START' }
+    ],
+    gba: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί B' },
+      { id: 8, label: 'Κουμπί A' },
+      { id: 10, label: 'L' },
+      { id: 11, label: 'R' },
+      { id: 2, label: 'SELECT' },
+      { id: 3, label: 'START' }
+    ],
+    nds: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί B' },
+      { id: 8, label: 'Κουμπί A' },
+      { id: 1, label: 'Κουμπί Y' },
+      { id: 9, label: 'Κουμπί X' },
+      { id: 10, label: 'L' },
+      { id: 11, label: 'R' },
+      { id: 2, label: 'SELECT' },
+      { id: 3, label: 'START' }
+    ],
+    nes: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί B' },
+      { id: 8, label: 'Κουμπί A' },
+      { id: 2, label: 'SELECT' },
+      { id: 3, label: 'START' }
+    ],
+    gb: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί B' },
+      { id: 8, label: 'Κουμπί A' },
+      { id: 2, label: 'SELECT' },
+      { id: 3, label: 'START' }
+    ],
+    mame2003: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί P1' },
+      { id: 8, label: 'Κουμπί P2' },
+      { id: 10, label: 'Κουμπί P3' },
+      { id: 9, label: 'Κουμπί P4' },
+      { id: 1, label: 'Κουμπί P5' },
+      { id: 11, label: 'Κουμπί P6' },
+      { id: 2, label: 'COIN / SELECT' },
+      { id: 3, label: 'START' }
+    ],
+    fbneo: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί P1' },
+      { id: 8, label: 'Κουμπί P2' },
+      { id: 10, label: 'Κουμπί P3' },
+      { id: 9, label: 'Κουμπί P4' },
+      { id: 1, label: 'Κουμπί P5' },
+      { id: 11, label: 'Κουμπί P6' },
+      { id: 2, label: 'COIN / SELECT' },
+      { id: 3, label: 'START' }
+    ],
+    ngp: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί A' },
+      { id: 8, label: 'Κουμπί B' },
+      { id: 3, label: 'OPTION / START' }
+    ],
+    atari2600: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'FIRE' },
+      { id: 2, label: 'SELECT' },
+      { id: 3, label: 'RESET / START' }
+    ],
+    atari5200: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί 1' },
+      { id: 1, label: 'Κουμπί 2' },
+      { id: 8, label: 'FIRE' },
+      { id: 2, label: 'SELECT' },
+      { id: 3, label: 'START' }
+    ],
+    atari7800: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί 1' },
+      { id: 8, label: 'Κουμπί 2' },
+      { id: 2, label: 'SELECT' },
+      { id: 3, label: 'START' }
+    ],
+    lynx: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί A' },
+      { id: 8, label: 'Κουμπί B' },
+      { id: 3, label: 'START / OPT' }
+    ],
+    jaguar: [
+      { id: 4, label: 'Πάνω (Up)' },
+      { id: 5, label: 'Κάτω (Down)' },
+      { id: 6, label: 'Αριστερά (Left)' },
+      { id: 7, label: 'Δεξιά (Right)' },
+      { id: 0, label: 'Κουμπί A' },
+      { id: 8, label: 'Κουμπί B' },
+      { id: 1, label: 'Κουμπί C' },
+      { id: 2, label: 'OPTION / SELECT' },
+      { id: 3, label: 'PAUSE / START' }
+    ]
+  };
+
+  const GENERIC_KEY_LABELS = [
     { id: 4, label: 'Πάνω (Up)' },
     { id: 5, label: 'Κάτω (Down)' },
     { id: 6, label: 'Αριστερά (Left)' },
     { id: 7, label: 'Δεξιά (Right)' },
-    { id: 0, label: 'Κουμπί B / 1 / ×' },
-    { id: 8, label: 'Κουμπί A / 2 / ○' },
-    { id: 1, label: 'Κουμπί Y / X / □' },
-    { id: 9, label: 'Κουμπί X / Y / △' },
-    { id: 10, label: 'L / L1' },
-    { id: 11, label: 'R / R1' },
-    { id: 12, label: 'L2 / Z' },
-    { id: 13, label: 'R2 / C' },
+    { id: 0, label: 'Κουμπί 1 (B)' },
+    { id: 8, label: 'Κουμπί 2 (A)' },
+    { id: 1, label: 'Κουμπί 3 (Y)' },
+    { id: 9, label: 'Κουμπί 4 (X)' },
+    { id: 10, label: 'L' },
+    { id: 11, label: 'R' },
     { id: 2, label: 'SELECT' },
     { id: 3, label: 'START' }
   ];
 
-  function loadKeymap() {
+  function getActiveConsoleKeyProfileId() {
+    return selectedCore || 'default';
+  }
+
+  function getLabelsForActiveConsole() {
+    const core = getActiveConsoleKeyProfileId();
+    return CONSOLE_KEY_LABELS[core] || GENERIC_KEY_LABELS;
+  }
+
+  function loadKeymapForCore(core) {
     try {
-      const raw = localStorage.getItem(KEYMAP_STORAGE_KEY);
+      const raw = localStorage.getItem(KEYMAP_STORAGE_PREFIX + (core || 'default'));
       if (!raw) return Object.assign({}, DEFAULT_KEYMAP);
       const parsed = JSON.parse(raw);
       return Object.assign({}, DEFAULT_KEYMAP, parsed);
@@ -2214,7 +2461,7 @@
     }
   }
 
-  let currentKeymap = loadKeymap();
+  let currentKeymap = loadKeymapForCore(getActiveConsoleKeyProfileId());
   let listeningInputId = null;
 
   function formatKeyDisplay(codeOrKey) {
@@ -2224,15 +2471,22 @@
   }
 
   function saveKeymap() {
+    const core = getActiveConsoleKeyProfileId();
     try {
-      localStorage.setItem(KEYMAP_STORAGE_KEY, JSON.stringify(currentKeymap));
+      localStorage.setItem(KEYMAP_STORAGE_PREFIX + core, JSON.stringify(currentKeymap));
     } catch (e) {}
   }
 
   function renderKeymapGrid() {
     if (!keymapGrid) return;
+    const titleEl = document.getElementById('keymapTitle');
+    if (titleEl) {
+      const sysLabel = selectedConsoleName ? selectedConsoleName : 'Γενική Διάταξη';
+      titleEl.textContent = '⌨ Πλήκτρα — ' + sysLabel;
+    }
     keymapGrid.innerHTML = '';
-    INPUT_LABELS.forEach(item => {
+    const items = getLabelsForActiveConsole();
+    items.forEach(item => {
       const row = document.createElement('div');
       row.className = 'keymap-row';
 
@@ -2261,6 +2515,12 @@
   }
 
   function openKeymapModal() {
+    if (!selectedCore) {
+      statusEl.textContent = 'Πρώτα επίλεξε κονσόλα από τη λίστα!';
+      statusEl.style.color = '#ff4444';
+      return;
+    }
+    currentKeymap = loadKeymapForCore(getActiveConsoleKeyProfileId());
     listeningInputId = null;
     renderKeymapGrid();
     keymapBackdrop.classList.add('open');
@@ -2289,10 +2549,11 @@
   }
 
   function findInputIdsForKey(e) {
+    const activeMap = loadKeymapForCore(getActiveConsoleKeyProfileId());
     const matched = [];
     const k = e.key;
     const kl = (k || '').toLowerCase();
-    for (const [idStr, mapped] of Object.entries(currentKeymap)) {
+    for (const [idStr, mapped] of Object.entries(activeMap)) {
       if (!mapped) continue;
       if (mapped === k || mapped.toLowerCase() === kl) {
         matched.push(Number(idStr));
