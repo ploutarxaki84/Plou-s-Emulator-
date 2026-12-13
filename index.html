@@ -87,14 +87,16 @@
   }
 
   .top-controls-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     align-items: stretch;
   }
   .top-controls-row > .sys-btn-menu,
   .top-controls-row > label.btn,
-  .top-controls-row > .btn-fullscreen {
-    flex: 1;
+  .top-controls-row > .btn-fullscreen,
+  .top-controls-row > .sys-reset-outside {
+    width: 100%;
     min-width: 0;
     padding: 11px 8px;
     font-size: 0.8rem;
@@ -533,6 +535,7 @@
     box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
   }
   .sys-btn-menu:active { background: #94a3b8; color: #050505; }
+
   .sys-btn-pause {
     background: rgba(255, 190, 11, 0.15);
     border-color: #ffbe0b;
@@ -717,6 +720,7 @@
   body.fs-mode .btn-row,
   body.fs-mode .top-controls-row,
   body.fs-mode #consoles,
+
   body.fs-mode .system-menu-bar,
   body.fs-mode .gamepad-top-bar {
     display: none !important;
@@ -817,31 +821,7 @@
     align-items: center;
   }
 
-  /* Κινητά (μικρές οθόνες < 768px) */
-  @media (max-width: 767px) and (orientation: portrait) {
-    body:not(.fs-mode) #emulator-container {
-      max-height: 44vh;
-    }
-    body:not(.fs-mode) .top-controls-row {
-      flex-wrap: wrap;
-    }
-    body:not(.fs-mode) .gamepad-main-row {
-      gap: 12px;
-    }
-  }
-
-  @media (max-width: 767px) and (orientation: landscape) {
-    body:not(.fs-mode) main {
-      gap: 12px;
-      padding: 0 12px;
-    }
-    body:not(.fs-mode) #emulator-container {
-      max-height: 68vh;
-    }
-  }
-
-  /* Τάμπλετ (768px – 1024px) */
-  @media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+  @media (min-width: 768px) and (max-width: 1199px) and (orientation: landscape) {
     body:not(.fs-mode) main {
       flex-direction: row;
       align-items: flex-start;
@@ -849,9 +829,8 @@
     }
     body:not(.fs-mode) #emulator-container {
       flex: 1;
-      max-width: calc(100% - 330px);
-      min-height: 420px;
-      max-height: 76vh;
+      max-width: calc(100% - 340px);
+      min-height: 460px;
     }
     body:not(.fs-mode) #sidebar {
       width: 310px;
@@ -859,75 +838,44 @@
     }
   }
 
-  @media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
-    body:not(.fs-mode) main {
-      max-width: 820px;
-    }
+  @media (min-width: 768px) and (max-width: 1199px) and (orientation: portrait) {
     body:not(.fs-mode) #emulator-container {
-      max-height: 52vh;
+      max-height: 56vh;
     }
     body:not(.fs-mode) .gamepad-main-row {
-      justify-content: space-around;
+      justify-content: space-between;
     }
   }
 
-  /* Φορητοί υπολογιστές / Laptops (1025px – 1439px) */
-  @media (min-width: 1025px) and (max-width: 1439px) and (orientation: landscape) {
+  @media (min-width: 1200px) and (orientation: landscape) {
     body:not(.fs-mode) main {
       flex-direction: row;
       align-items: flex-start;
       padding: 0 20px;
-      max-width: 1320px;
     }
     body:not(.fs-mode) #emulator-container {
       flex: 1;
-      max-width: calc(100% - 370px);
-      min-height: 480px;
-      max-height: 78vh;
+      max-width: calc(100% - 400px);
+      min-height: 550px;
     }
     body:not(.fs-mode) #sidebar {
-      width: 350px;
+      width: 370px;
       flex-shrink: 0;
     }
     body:not(.fs-mode) .gamepad-main-row {
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
     }
   }
 
-  /* Σταθεροί υπολογιστές / Desktops (>= 1440px) */
-  @media (min-width: 1440px) and (orientation: landscape) {
-    body:not(.fs-mode) main {
-      flex-direction: row;
-      align-items: flex-start;
-      padding: 0 28px;
-      max-width: 1600px;
-    }
-    body:not(.fs-mode) #emulator-container {
-      flex: 1;
-      max-width: calc(100% - 430px);
-      min-height: 580px;
-      max-height: 82vh;
-    }
-    body:not(.fs-mode) #sidebar {
-      width: 400px;
-      flex-shrink: 0;
-    }
-    body:not(.fs-mode) .gamepad-main-row {
-      flex-direction: column;
-      gap: 20px;
-    }
-  }
-
-  /* Οποιαδήποτε μεγάλη οθόνη σε κατακόρυφο προσανατολισμό (>= 1025px portrait) */
-  @media (min-width: 1025px) and (orientation: portrait) {
+  @media (min-width: 1200px) and (orientation: portrait) {
     body:not(.fs-mode) main {
       flex-direction: column;
       max-width: 960px;
     }
     body:not(.fs-mode) #emulator-container {
       width: 100%;
-      max-height: 60vh;
+      max-height: 62vh;
     }
     body:not(.fs-mode) .gamepad-main-row {
       flex-direction: row;
@@ -952,8 +900,85 @@
       <button type="button" class="sys-btn-menu sys-menu-wide" id="ejsMenuToggleBtn">☰ ΜΕΝΟΥ ΣΥΣΤΗΜΑΤΟΣ</button>
       <label class="btn" for="romInput">📂 Επιλογή ROM</label>
       <button type="button" class="btn btn-fullscreen" id="fsToggleBtn">⛶ Πλήρης Οθόνη</button>
+      <button type="button" class="sys-btn-menu sys-reset-outside" id="resetStartBtn">↺ ΑΡΧΗ</button>
     </div>
     <input type="file" id="romInput">
+
+    <!-- Custom Gamepad (εμφανίζεται μόνο αφού επιλεγεί κονσόλα) -->
+    <div class="custom-gamepad" id="gamepad" data-theme="sega">
+
+      <div class="gamepad-top-bar">
+        <span class="console-badge" id="gamepadConsoleBadge"></span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="stick-mode-switch" id="psLayoutSwitch" role="group" aria-label="Διάταξη κουμπιών PS1">
+            <button type="button" class="stick-mode-btn active" id="psLayoutDefaultBtn" data-pslayout="ps">PS1</button>
+            <button type="button" class="stick-mode-btn" id="psLayoutSmdBtn" data-pslayout="smd">SMD</button>
+          </div>
+          <div class="stick-mode-switch" id="stickModeSwitch" role="group" aria-label="Επιλογή βελών ή μοχλού">
+            <button type="button" class="stick-mode-btn active" id="modeDpadBtn" data-mode="dpad">Βελάκια</button>
+            <button type="button" class="stick-mode-btn" id="modeAnalogBtn" data-mode="analog">Μοχλός</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="shoulder-bar" id="shoulderBar">
+        <div class="shoulder-group" id="shoulderLeftGroup"></div>
+        <div class="shoulder-group" id="shoulderRightGroup"></div>
+      </div>
+
+      <div class="gamepad-main-row">
+        <!-- D-Pad -->
+        <div class="dpad" id="dpadBox">
+          <button type="button" class="dpad-up-left diag-btn" data-dirs="up,left" aria-label="Up Left">↖</button>
+          <button type="button" class="dpad-up" data-dir="up" aria-label="Up">▲</button>
+          <button type="button" class="dpad-up-right diag-btn" data-dirs="up,right" aria-label="Up Right">↗</button>
+          <button type="button" class="dpad-left" data-dir="left" aria-label="Left">◀</button>
+          <div class="dpad-center"></div>
+          <button type="button" class="dpad-right" data-dir="right" aria-label="Right">▶</button>
+          <button type="button" class="dpad-down-left diag-btn" data-dirs="down,left" aria-label="Down Left">↙</button>
+          <button type="button" class="dpad-down" data-dir="down" aria-label="Down">▼</button>
+          <button type="button" class="dpad-down-right diag-btn" data-dirs="down,right" aria-label="Down Right">↘</button>
+        </div>
+
+        <!-- Analog Stick (Μοχλός) -->
+        <div class="analog-stick-box" id="analogStickBox">
+          <div class="analog-base" id="analogBase">
+            <div class="analog-ring"></div>
+            <div class="analog-knob" id="analogKnob"></div>
+          </div>
+        </div>
+
+        <div class="start-btn-container">
+          <button type="button" class="sys-btn-start" id="startBtn">START</button>
+          <button type="button" class="sys-btn-select" id="selectBtn">SELECT</button>
+          <button type="button" class="sys-btn-menu sys-btn-pause" id="pauseToggleBtn">⏸ PAUSE</button>
+          <button type="button" class="exit-fs-btn" id="exitFsBtn">✕ Έξοδος</button>
+        </div>
+
+        <!-- PlayStation Diamond Layout (△ top, □ left, ○ right, × bottom) -->
+        <div class="ps-diamond" id="psDiamond">
+          <button type="button" class="ps-btn ps-tri" id="psTriBtn" aria-label="Triangle">△</button>
+          <button type="button" class="ps-btn ps-sq" id="psSqBtn" aria-label="Square">□</button>
+          <button type="button" class="ps-btn ps-cir" id="psCirBtn" aria-label="Circle">○</button>
+          <button type="button" class="ps-btn ps-cross" id="psCrossBtn" aria-label="Cross">×</button>
+        </div>
+
+        <!-- Standard 2-row action buttons for other consoles -->
+        <div class="action-group" id="actionGroup">
+          <div class="action-row">
+            <button type="button" class="action-btn" data-slot="top1">X</button>
+            <button type="button" class="action-btn" data-slot="top2">Y</button>
+            <button type="button" class="action-btn" data-slot="top3">Z</button>
+          </div>
+          <div class="action-row">
+            <button type="button" class="action-btn" data-slot="bot1">A</button>
+            <button type="button" class="action-btn" data-slot="bot2">B</button>
+            <button type="button" class="action-btn" data-slot="bot3">C</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
 
     <div id="consoles">
       <div class="main-toggle" id="mainToggle">Υποστηριζόμενες Κονσόλες</div>
@@ -1039,85 +1064,6 @@
         </div>
 
       </div>
-    </div>
-
-
-
-    <!-- Custom Gamepad (εμφανίζεται μόνο αφού επιλεγεί κονσόλα) -->
-    <div class="custom-gamepad" id="gamepad" data-theme="sega">
-
-      <div class="gamepad-top-bar">
-        <span class="console-badge" id="gamepadConsoleBadge"></span>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <div class="stick-mode-switch" id="psLayoutSwitch" role="group" aria-label="Διάταξη κουμπιών PS1">
-            <button type="button" class="stick-mode-btn active" id="psLayoutDefaultBtn" data-pslayout="ps">PS1</button>
-            <button type="button" class="stick-mode-btn" id="psLayoutSmdBtn" data-pslayout="smd">SMD</button>
-          </div>
-          <div class="stick-mode-switch" id="stickModeSwitch" role="group" aria-label="Επιλογή βελών ή μοχλού">
-            <button type="button" class="stick-mode-btn active" id="modeDpadBtn" data-mode="dpad">Βελάκια</button>
-            <button type="button" class="stick-mode-btn" id="modeAnalogBtn" data-mode="analog">Μοχλός</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="shoulder-bar" id="shoulderBar">
-        <div class="shoulder-group" id="shoulderLeftGroup"></div>
-        <div class="shoulder-group" id="shoulderRightGroup"></div>
-      </div>
-
-      <div class="gamepad-main-row">
-        <!-- D-Pad -->
-        <div class="dpad" id="dpadBox">
-          <button type="button" class="dpad-up-left diag-btn" data-dirs="up,left" aria-label="Up Left">↖</button>
-          <button type="button" class="dpad-up" data-dir="up" aria-label="Up">▲</button>
-          <button type="button" class="dpad-up-right diag-btn" data-dirs="up,right" aria-label="Up Right">↗</button>
-          <button type="button" class="dpad-left" data-dir="left" aria-label="Left">◀</button>
-          <div class="dpad-center"></div>
-          <button type="button" class="dpad-right" data-dir="right" aria-label="Right">▶</button>
-          <button type="button" class="dpad-down-left diag-btn" data-dirs="down,left" aria-label="Down Left">↙</button>
-          <button type="button" class="dpad-down" data-dir="down" aria-label="Down">▼</button>
-          <button type="button" class="dpad-down-right diag-btn" data-dirs="down,right" aria-label="Down Right">↘</button>
-        </div>
-
-        <!-- Analog Stick (Μοχλός) -->
-        <div class="analog-stick-box" id="analogStickBox">
-          <div class="analog-base" id="analogBase">
-            <div class="analog-ring"></div>
-            <div class="analog-knob" id="analogKnob"></div>
-          </div>
-        </div>
-
-        <div class="start-btn-container">
-          <button type="button" class="sys-btn-start" id="startBtn">START</button>
-          <button type="button" class="sys-btn-select" id="selectBtn">SELECT</button>
-          <button type="button" class="sys-btn-menu sys-btn-pause" id="pauseToggleBtn">⏸ PAUSE</button>
-          <button type="button" class="sys-btn-menu" id="resetStartBtn">↺ ΑΡΧΗ</button>
-          <button type="button" class="exit-fs-btn" id="exitFsBtn">✕ Έξοδος</button>
-        </div>
-
-        <!-- PlayStation Diamond Layout (△ top, □ left, ○ right, × bottom) -->
-        <div class="ps-diamond" id="psDiamond">
-          <button type="button" class="ps-btn ps-tri" id="psTriBtn" aria-label="Triangle">△</button>
-          <button type="button" class="ps-btn ps-sq" id="psSqBtn" aria-label="Square">□</button>
-          <button type="button" class="ps-btn ps-cir" id="psCirBtn" aria-label="Circle">○</button>
-          <button type="button" class="ps-btn ps-cross" id="psCrossBtn" aria-label="Cross">×</button>
-        </div>
-
-        <!-- Standard 2-row action buttons for other consoles -->
-        <div class="action-group" id="actionGroup">
-          <div class="action-row">
-            <button type="button" class="action-btn" data-slot="top1">X</button>
-            <button type="button" class="action-btn" data-slot="top2">Y</button>
-            <button type="button" class="action-btn" data-slot="top3">Z</button>
-          </div>
-          <div class="action-row">
-            <button type="button" class="action-btn" data-slot="bot1">A</button>
-            <button type="button" class="action-btn" data-slot="bot2">B</button>
-            <button type="button" class="action-btn" data-slot="bot3">C</button>
-          </div>
-        </div>
-      </div>
-
     </div>
 
   </div>
