@@ -198,11 +198,17 @@
     font-size: 0.75rem;
     font-weight: 600;
     border: 1px solid rgba(255,255,255,0.1);
-    transition: transform 0.2s, filter 0.2s;
+    cursor: pointer;
+    transition: transform 0.2s, filter 0.2s, box-shadow 0.2s, border-color 0.2s;
   }
   .console-btn:hover {
     transform: translateY(-2px);
     filter: brightness(1.2);
+  }
+  .console-btn.selected-console {
+    border-color: var(--neon) !important;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+    filter: brightness(1.3);
   }
 
   .brand-nintendo .brand-header { color: #e4000f; border-left: 4px solid #e4000f; }
@@ -236,69 +242,43 @@
     box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 0 5px 15px rgba(0, 0, 0, 0.5);
   }
 
-  /* Κάθετη διάταξη (όχι σε fs-mode): βελάκια αριστερά, 6 κουμπιά δεξιά, Start/Menu από κάτω */
-  body:not(.fs-mode):not(.is-landscape) .custom-gamepad {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-around;
-    align-items: center;
-    gap: 14px 10px;
-  }
-  body:not(.fs-mode):not(.is-landscape) .dpad {
-    order: 1;
-  }
-  body:not(.fs-mode):not(.is-landscape) .action-group {
-    order: 2;
-  }
-  body:not(.fs-mode):not(.is-landscape) .start-btn-container {
-    order: 3;
-    width: 100%;
-    flex-direction: row;
-    justify-content: center;
-    gap: 12px;
-  }
-
   .dpad {
     display: grid;
-    grid-template-columns: 50px 50px 50px;
-    grid-template-rows: 50px 50px 50px;
-    gap: 4px;
+    grid-template-columns: 38px 38px 38px;
+    grid-template-rows: 38px 38px 38px;
+    gap: 2px;
     background: #1a1a1a;
     border-radius: 8px;
-    padding: 5px;
+    padding: 4px;
     border: 1px solid var(--neon);
     box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
   }
   .dpad button {
     background: #333;
-    border: 1.5px solid var(--neon);
-    color: var(--neon);
-    font-size: 1.2rem;
+    border: none;
+    color: #aaa;
+    font-size: 0.95rem;
     cursor: pointer;
     border-radius: 4px;
     display: flex;
     justify-content: center;
     align-items: center;
-    box-shadow: 0 0 5px rgba(0, 240, 255, 0.25);
     -webkit-tap-highlight-color: transparent;
-    transition: transform 0.05s, background 0.1s, border-color 0.1s, box-shadow 0.1s, color 0.1s;
+    transition: transform 0.05s, background 0.1s;
   }
   .dpad button.diag-btn {
     background: #193238;
     color: var(--neon);
-    border: 1.5px solid var(--neon);
-    font-size: 1.15rem;
+    border: 1px solid rgba(0, 240, 255, 0.55);
+    font-size: 0.92rem;
     font-weight: 700;
   }
   .dpad button:active,
-  .dpad button.active-dir,
-  .dpad button.diag-btn:active,
-  .dpad button.diag-btn.active-dir { 
-    background: #ccff00; 
-    border-color: #ccff00;
-    color: #bf00ff; 
+  .dpad button.active-dir { 
+    background: var(--neon); 
+    color: #000; 
     transform: scale(0.92);
-    box-shadow: 0 0 14px #ccff00, inset 0 0 10px rgba(204, 255, 0, 0.6);
+    box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.5);
   }
   .dpad-up-left { grid-area: 1 / 1 / 2 / 2; }
   .dpad-up { grid-area: 1 / 2 / 2 / 3; }
@@ -345,26 +325,6 @@
     -webkit-tap-highlight-color: transparent;
   }
   .sys-btn-menu:active { background: var(--neon); color: #000; }
-  .sys-btn-pause {
-    background: #141414;
-    color: #eee;
-    border: 1px solid var(--neon);
-    padding: 7px 14px;
-    border-radius: 20px;
-    font-size: 0.78rem;
-    font-weight: bold;
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    box-shadow: 0 0 6px rgba(0, 240, 255, 0.25);
-    -webkit-tap-highlight-color: transparent;
-    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
-  }
-  .sys-btn-pause:active,
-  .sys-btn-pause.paused {
-    background: var(--neon);
-    color: #000;
-    box-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
-  }
 
   .exit-fs-btn {
     display: none;
@@ -381,48 +341,44 @@
   .action-group {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
-  .action-row { display: flex; gap: 10px; }
+  .action-row { display: flex; gap: 8px; }
   .action-btn {
-    width: 58px;
-    height: 58px;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
     background: #1a1a1a;
-    color: #bf00ff;
-    border: 1.5px solid var(--neon);
+    color: #eee;
+    border: 1px solid var(--neon);
     font-weight: bold;
-    font-size: 1.2rem;
+    font-size: 1rem;
     cursor: pointer;
     display: flex;
     justify-content: center;
     align-items: center;
     box-shadow: 0 0 6px rgba(0, 240, 255, 0.3);
     -webkit-tap-highlight-color: transparent;
-    transition: transform 0.05s, background 0.1s, border-color 0.1s, box-shadow 0.1s, color 0.1s;
+    transition: transform 0.05s, background 0.1s, box-shadow 0.1s;
   }
-  .action-btn:active,
-  .action-btn.active-dir { 
-    background: #ccff00; 
-    border-color: #ccff00;
-    color: #bf00ff; 
-    box-shadow: 0 0 14px #ccff00, inset 0 0 8px rgba(204, 255, 0, 0.5); 
+  .action-btn:active { 
+    background: var(--neon); 
+    color: #000; 
+    box-shadow: 0 0 12px var(--neon); 
     transform: scale(0.92);
   }
 
-  /* Διαφοροποίηση των A, B, C από τα X, Y, Z με ίδιο εμφανές περίγραμμα */
+  /* Διαφοροποίηση των A, B, C από τα X, Y, Z */
   .action-row:last-child .action-btn {
     background: #111;
-    border: 1.5px solid var(--neon);
-    box-shadow: 0 0 6px rgba(0, 240, 255, 0.3);
-    color: #bf00ff;
+    border-color: #444;
+    box-shadow: none;
+    color: #ccc;
   }
-  .action-row:last-child .action-btn:active,
-  .action-row:last-child .action-btn.active-dir {
-    background: #ccff00;
-    border-color: #ccff00;
-    color: #bf00ff;
-    box-shadow: 0 0 14px #ccff00, inset 0 0 8px rgba(204, 255, 0, 0.5);
+  .action-row:last-child .action-btn:active {
+    background: #444;
+    color: #fff;
+    box-shadow: 0 0 10px #444;
   }
 
   footer {
@@ -494,33 +450,16 @@
     transition: opacity 0.2s;
   }
 
-  body.fs-mode .dpad button {
+  body.fs-mode .dpad button,
+  body.fs-mode .action-btn {
     background: rgba(12, 18, 22, 0.82);
-    border: 1.5px solid var(--neon);
-    color: var(--neon);
-    box-shadow: 0 0 8px rgba(0, 240, 255, 0.35);
+    border-color: rgba(0, 240, 255, 0.85);
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.75);
   }
-
-  body.fs-mode .action-btn,
+  
   body.fs-mode .action-row:last-child .action-btn {
     background: rgba(12, 18, 22, 0.82);
-    border: 1.5px solid var(--neon);
-    color: #bf00ff;
-    box-shadow: 0 0 8px rgba(0, 240, 255, 0.35);
-  }
-
-  body.fs-mode .dpad button:active,
-  body.fs-mode .dpad button.active-dir,
-  body.fs-mode .dpad button.diag-btn:active,
-  body.fs-mode .dpad button.diag-btn.active-dir,
-  body.fs-mode .action-btn:active,
-  body.fs-mode .action-btn.active-dir,
-  body.fs-mode .action-row:last-child .action-btn:active,
-  body.fs-mode .action-row:last-child .action-btn.active-dir {
-    background: #ccff00;
-    border-color: #ccff00;
-    color: #bf00ff;
-    box-shadow: 0 0 14px #ccff00, inset 0 0 8px rgba(204, 255, 0, 0.5);
+    border-color: rgba(255, 255, 255, 0.3);
   }
 
   body.fs-mode .start-btn-container {
@@ -639,13 +578,13 @@
   <div id="emulator-container"></div>
 
   <div id="sidebar">
-    <div id="status">Αναμονή εγκατάστασης ROM</div>
+    <div id="status">Κονσόλα: Mega Drive | Αναμονή εγκατάστασης ROM</div>
 
     <div class="btn-row">
       <label class="btn" for="romInput">📂 Επιλογή ROM</label>
       <button class="btn btn-fullscreen" id="fsToggleBtn">⛶ Πλήρης Οθόνη</button>
     </div>
-    <input type="file" id="romInput" accept=".md,.bin,.gen,.smd,.zip">
+    <input type="file" id="romInput">
     
     <div id="consoles">
       <div class="main-toggle" id="mainToggle">Υποστηριζόμενες Κονσόλες</div>
@@ -656,7 +595,12 @@
           <div class="brand-content">
             <div class="brand-desc">NES, SNES, N64, Game Boy, GBA, NDS.</div>
             <div class="console-buttons">
-              <span class="console-btn">NES</span><span class="console-btn">SNES</span><span class="console-btn">N64</span><span class="console-btn">Game Boy</span><span class="console-btn">GBA</span><span class="console-btn">NDS</span>
+              <button type="button" class="console-btn" data-core="nes" data-name="NES">NES</button>
+              <button type="button" class="console-btn" data-core="snes" data-name="SNES">SNES</button>
+              <button type="button" class="console-btn" data-core="n64" data-name="N64">N64</button>
+              <button type="button" class="console-btn" data-core="gb" data-name="Game Boy">Game Boy</button>
+              <button type="button" class="console-btn" data-core="gba" data-name="GBA">GBA</button>
+              <button type="button" class="console-btn" data-core="nds" data-name="NDS">NDS</button>
             </div>
           </div>
         </div>
@@ -666,7 +610,10 @@
           <div class="brand-content">
             <div class="brand-desc">Mega Drive, Master System, Game Gear, 32X.</div>
             <div class="console-buttons">
-              <span class="console-btn">Mega Drive</span><span class="console-btn">Master System</span><span class="console-btn">Game Gear</span><span class="console-btn">32X</span>
+              <button type="button" class="console-btn selected-console" data-core="segaMD" data-name="Mega Drive">Mega Drive</button>
+              <button type="button" class="console-btn" data-core="segaMS" data-name="Master System">Master System</button>
+              <button type="button" class="console-btn" data-core="segaGG" data-name="Game Gear">Game Gear</button>
+              <button type="button" class="console-btn" data-core="sega32x" data-name="32X">32X</button>
             </div>
           </div>
         </div>
@@ -676,7 +623,8 @@
           <div class="brand-content">
             <div class="brand-desc">PlayStation 1, PSP.</div>
             <div class="console-buttons">
-              <span class="console-btn">PlayStation 1</span><span class="console-btn">PSP</span>
+              <button type="button" class="console-btn" data-core="psx" data-name="PlayStation 1">PlayStation 1</button>
+              <button type="button" class="console-btn" data-core="psp" data-name="PSP">PSP</button>
             </div>
           </div>
         </div>
@@ -686,7 +634,11 @@
           <div class="brand-content">
             <div class="brand-desc">Atari 2600, 5200, 7800, Lynx, Jaguar.</div>
             <div class="console-buttons">
-              <span class="console-btn">2600</span><span class="console-btn">5200</span><span class="console-btn">7800</span><span class="console-btn">Lynx</span><span class="console-btn">Jaguar</span>
+              <button type="button" class="console-btn" data-core="atari2600" data-name="Atari 2600">2600</button>
+              <button type="button" class="console-btn" data-core="atari5200" data-name="Atari 5200">5200</button>
+              <button type="button" class="console-btn" data-core="atari7800" data-name="Atari 7800">7800</button>
+              <button type="button" class="console-btn" data-core="lynx" data-name="Atari Lynx">Lynx</button>
+              <button type="button" class="console-btn" data-core="jaguar" data-name="Atari Jaguar">Jaguar</button>
             </div>
           </div>
         </div>
@@ -696,7 +648,9 @@
           <div class="brand-content">
             <div class="brand-desc">MAME, FBNeo, Neo Geo Pocket.</div>
             <div class="console-buttons">
-              <span class="console-btn">MAME</span><span class="console-btn">FBNeo</span><span class="console-btn">Neo Geo Pocket</span>
+              <button type="button" class="console-btn" data-core="mame2003" data-name="MAME">MAME</button>
+              <button type="button" class="console-btn" data-core="fbneo" data-name="FBNeo">FBNeo</button>
+              <button type="button" class="console-btn" data-core="ngp" data-name="Neo Geo Pocket">Neo Geo Pocket</button>
             </div>
           </div>
         </div>
@@ -706,7 +660,11 @@
           <div class="brand-content">
             <div class="brand-desc">TurboGrafx-16, WonderSwan, Commodore 64, Amiga, MS-DOS.</div>
             <div class="console-buttons">
-              <span class="console-btn">TurboGrafx-16</span><span class="console-btn">WonderSwan</span><span class="console-btn">Commodore 64</span><span class="console-btn">Amiga</span><span class="console-btn">MS-DOS</span>
+              <button type="button" class="console-btn" data-core="pce" data-name="TurboGrafx-16">TurboGrafx-16</button>
+              <button type="button" class="console-btn" data-core="ws" data-name="WonderSwan">WonderSwan</button>
+              <button type="button" class="console-btn" data-core="vice_x64" data-name="Commodore 64">Commodore 64</button>
+              <button type="button" class="console-btn" data-core="puae" data-name="Amiga">Amiga</button>
+              <button type="button" class="console-btn" data-core="dosbox_pure" data-name="MS-DOS">MS-DOS</button>
             </div>
           </div>
         </div>
@@ -732,7 +690,6 @@
       <div class="start-btn-container">
         <button class="sys-btn-start" data-key="start">START</button>
         <button class="sys-btn-menu" id="menuToggleBtn" type="button">☰ MENU</button>
-        <button class="sys-btn-pause" id="pauseToggleBtn" type="button">⏸ PAUSE</button>
         <button class="exit-fs-btn" id="exitFsBtn">✕ Έξοδος</button>
       </div>
 
@@ -762,9 +719,12 @@
 <script>
 (function () {
   const statusEl = document.getElementById('status');
+  let selectedCore = 'segaMD';
+  let selectedConsoleName = 'Mega Drive';
+  let currentBlobUrl = null;
 
   EJS_player                  = '#emulator-container';
-  EJS_core                    = 'segaMD';
+  EJS_core                    = selectedCore;
   EJS_gameUrl                 = 'Ultimate Mortal Kombat 3 (Europe).md';
   EJS_pathtodata              = 'https://cdn.emulatorjs.org/stable/data/';
   EJS_startOnLoaded           = true;
@@ -803,66 +763,6 @@
     e.preventDefault();
     e.stopPropagation();
     toggleEmulatorMenu();
-  });
-
-  const pauseBtn = document.getElementById('pauseToggleBtn');
-  let isGamePaused = false;
-
-  function setPauseUi(paused) {
-    isGamePaused = paused;
-    pauseBtn.classList.toggle('paused', paused);
-    pauseBtn.textContent = paused ? '▶ RESUME' : '⏸ PAUSE';
-  }
-
-  function toggleEmulatorPause() {
-    const emu = window.EJS_emulator;
-    const nextState = !isGamePaused;
-    let handled = false;
-
-    if (emu) {
-      try {
-        if (nextState && typeof emu.pause === 'function') {
-          emu.pause();
-          handled = true;
-        } else if (!nextState && typeof emu.play === 'function') {
-          emu.play();
-          handled = true;
-        } else if (typeof emu.togglePlay === 'function') {
-          emu.togglePlay();
-          handled = true;
-        }
-      } catch (err) {}
-
-      if (!handled && emu.gameManager) {
-        try {
-          if (typeof emu.gameManager.togglePause === 'function') {
-            emu.gameManager.togglePause();
-            handled = true;
-          } else if (nextState && typeof emu.gameManager.pause === 'function') {
-            emu.gameManager.pause();
-            handled = true;
-          } else if (!nextState && typeof emu.gameManager.resume === 'function') {
-            emu.gameManager.resume();
-            handled = true;
-          }
-        } catch (err) {}
-      }
-    }
-
-    if (!handled) {
-      const pauseControl = document.querySelector('#emulator-container [class*="pause"], #emulator-container [title*="Pause"], #emulator-container [aria-label*="Pause"], #emulator-container [title*="Play"], #emulator-container [aria-label*="Play"]');
-      if (pauseControl && typeof pauseControl.click === 'function') {
-        pauseControl.click();
-      }
-    }
-
-    setPauseUi(nextState);
-  }
-
-  pauseBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    toggleEmulatorPause();
   });
 
   // Ανίχνευση τύπου συσκευής & προσανατολισμού
@@ -905,7 +805,6 @@
     if (screen.orientation && screen.orientation.lock) {
       screen.orientation.lock('landscape').catch(() => {});
     }
-
   }
 
   function exitFullscreen() {
@@ -951,7 +850,7 @@
   }
 
   window.EJS_onGameStart = () => {
-    statusEl.textContent = 'Το παιχνίδι ξεκίνησε! 🎮';
+    statusEl.textContent = '[' + selectedConsoleName + '] Το παιχνίδι ξεκίνησε! 🎮';
     statusEl.style.color = '#00f0ff';
     syncDeviceAndOrientation();
     setTimeout(forceCloseMenuOnceOnStart, 120);
@@ -959,24 +858,49 @@
   };
 
   window.EJS_onLoadError = (err) => {
-    statusEl.textContent = 'Σφάλμα φόρτωσης ROM.';
+    statusEl.textContent = '[' + selectedConsoleName + '] Σφάλμα φόρτωσης ROM.';
     statusEl.style.color = '#ff4444';
   };
+
+  // Επιλογή κονσόλας από τον κατάλογο
+  document.querySelectorAll('.console-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.console-btn').forEach(b => b.classList.remove('selected-console'));
+      btn.classList.add('selected-console');
+      selectedCore = btn.getAttribute('data-core');
+      selectedConsoleName = btn.getAttribute('data-name');
+      window.EJS_core = selectedCore;
+      statusEl.textContent = 'Επιλεγμένη κονσόλα: ' + selectedConsoleName + ' — Επίλεξε ROM';
+      statusEl.style.color = '#00f0ff';
+    });
+  });
 
   document.getElementById('romInput').addEventListener('change', function (e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    statusEl.textContent = 'Φόρτωση: ' + file.name + ' ...';
-    statusEl.style.color = '#888';
-    window.EJS_gameUrl = url;
-    const s = document.querySelector('script[src*="loader.js"]');
-    if (s) {
-      s.remove();
-      const ns = document.createElement('script');
-      ns.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
-      document.body.appendChild(ns);
+
+    if (currentBlobUrl) {
+      URL.revokeObjectURL(currentBlobUrl);
     }
+    currentBlobUrl = URL.createObjectURL(file);
+
+    statusEl.textContent = '[' + selectedConsoleName + '] Φόρτωση: ' + file.name + ' ...';
+    statusEl.style.color = '#888';
+
+    // Καθαρισμός προηγούμενου emulator instance
+    const container = document.getElementById('emulator-container');
+    container.innerHTML = '';
+    window.EJS_emulator = undefined;
+    window.EJS_core = selectedCore;
+    window.EJS_gameUrl = currentBlobUrl;
+    window.EJS_gameName = file.name.replace(/\.[^/.]+$/, '');
+
+    const s = document.querySelector('script[src*="loader.js"]');
+    if (s) s.remove();
+
+    const ns = document.createElement('script');
+    ns.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+    document.body.appendChild(ns);
   });
 
   document.getElementById('mainToggle').addEventListener('click', function() {
@@ -993,7 +917,7 @@
     });
   });
 
-  // Αντιστοίχιση πλήκτρων Sega Mega Drive για simulateInput του EmulatorJS
+  // Αντιστοίχιση πλήκτρων για simulateInput του EmulatorJS
   const STORAGE_KEY = 'plous_emulator_custom_gamepad_v1';
   const defaultActionMap = {
     'up': 4,
