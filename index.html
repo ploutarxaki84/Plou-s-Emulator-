@@ -1547,13 +1547,13 @@
   let currentBlobUrl = null;
   let activeProfile = null;
 
-  function sendKeyId(id, state) {
+  function sendKeyId(id, state, player = 0) {
     if (id === undefined || id === null) return;
     const emu = window.EJS_emulator;
     if (emu && emu.gameManager && typeof emu.gameManager.simulateInput === 'function') {
-      emu.gameManager.simulateInput(0, id, state);
+      emu.gameManager.simulateInput(player, id, state);
     } else if (emu && typeof emu.simulateInput === 'function') {
-      emu.simulateInput(0, id, state);
+      emu.simulateInput(player, id, state);
     }
   }
 
@@ -2168,7 +2168,7 @@
     });
   }
 
-  const KEYMAP_STORAGE_PREFIX = 'plous_emulator_keymap_v2_';
+  const KEYMAP_STORAGE_PREFIX = 'plous_emulator_keymap_v3_';
   const DEFAULT_KEYMAP = {
     4: 'ArrowUp',
     5: 'ArrowDown',
@@ -2184,6 +2184,22 @@
     13: 'r',
     2: 'Shift',
     3: 'Enter'
+  };
+  const DEFAULT_P2_KEYMAP = {
+    4: 'i',
+    5: 'k',
+    6: 'j',
+    7: 'l',
+    0: 'n',
+    8: 'm',
+    1: 'u',
+    9: 'o',
+    10: 'y',
+    11: 'p',
+    12: 'h',
+    13: ';',
+    2: 'Backspace',
+    3: ' '
   };
 
   const CONSOLE_KEY_LABELS = {
@@ -2450,18 +2466,26 @@
     return CONSOLE_KEY_LABELS[core] || GENERIC_KEY_LABELS;
   }
 
-  function loadKeymapForCore(core) {
+  let editingPlayer = 0;
+
+  function getDefaultsForPlayer(player) {
+    return player === 1 ? DEFAULT_P2_KEYMAP : DEFAULT_KEYMAP;
+  }
+
+  function loadKeymapForCore(core, player = 0) {
+    const defaults = getDefaultsForPlayer(player);
     try {
-      const raw = localStorage.getItem(KEYMAP_STORAGE_PREFIX + (core || 'default'));
-      if (!raw) return Object.assign({}, DEFAULT_KEYMAP);
+      const pSuffix = player === 1 ? '_p2' : '_p1';
+      const raw = localStorage.getItem(KEYMAP_STORAGE_PREFIX + (core || 'default') + pSuffix);
+      if (!raw) return Object.assign({}, defaults);
       const parsed = JSON.parse(raw);
-      return Object.assign({}, DEFAULT_KEYMAP, parsed);
+      return Object.assign({}, defaults, parsed);
     } catch (e) {
-      return Object.assign({}, DEFAULT_KEYMAP);
+      return Object.assign({}, defaults);
     }
   }
 
-  let currentKeymap = loadKeymapForCore(getActiveConsoleKeyProfileId());
+  let currentKeymap = loadKeymapForCore(getActiveConsoleKeyProfileId(), 0);
   let listeningInputId = null;
 
   function formatKeyDisplay(codeOrKey) {
@@ -2472,13 +2496,67 @@
 
   function saveKeymap() {
     const core = getActiveConsoleKeyProfileId();
+    const pSuffix = editingPlayer === 1 ? '_p2' : '_p1';
     try {
-      localStorage.setItem(KEYMAP_STORAGE_PREFIX + core, JSON.stringify(currentKeymap));
+      localStorage.setItem(KEYMAP_STORAGE_PREFIX + core + pSuffix, JSON.stringify(currentKeymap));
     } catch (e) {}
+  }
+
+  function ensurePlayerSwitchInModal() {
+    const bodyEl = keymapBackdrop ? keymapBackdrop.querySelector('.keymap-body') : null;
+    if (!bodyEl) return;
+    let bar = document.getElementById('playerKeymapSwitch');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'playerKeymapSwitch';
+      bar.style.cssText = 'display:flex;gap:8px;margin-bottom:4px;';
+      const b1 = document.createElement('button');
+      b1.type = 'button';
+      b1.id = 'p1KeyTabBtn';
+      b1.textContent = 'Παίκτης 1 (P1)';
+      const b2 = document.createElement('button');
+      b2.type = 'button';
+      b2.id = 'p2KeyTabBtn';
+      b2.textContent = 'Παίκτης 2 (P2)';
+
+      [b1, b2].forEach((b, idx) => {
+        b.style.cssText = 'flex:1;padding:7px 10px;border-radius:6px;font-size:0.8rem;font-weight:700;cursor:pointer;border:1px solid var(--neon);';
+        b.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          saveKeymap();
+          editingPlayer = idx;
+          listeningInputId = null;
+          currentKeymap = loadKeymapForCore(getActiveConsoleKeyProfileId(), editingPlayer);
+          renderKeymapGrid();
+        });
+      });
+
+      bar.appendChild(b1);
+      bar.appendChild(b2);
+      const hintEl = bodyEl.querySelector('.keymap-hint');
+      if (hintEl && hintEl.nextSibling) {
+        bodyEl.insertBefore(bar, hintEl.nextSibling);
+      } else {
+        bodyEl.prepend(bar);
+      }
+    }
+    const b1 = document.getElementById('p1KeyTabBtn');
+    const b2 = document.getElementById('p2KeyTabBtn');
+    if (b1 && b2) {
+      b1.style.background = editingPlayer === 0 ? 'var(--neon)' : '#161b22';
+      b1.style.color = editingPlayer === 0 ? '#050505' : 'var(--neon)';
+      b2.style.background = editingPlayer === 1 ? 'var(--neon)' : '#161b22';
+      b2.style.color = editingPlayer === 1 ? '#050505' : 'var(--neon)';
+    }
   }
 
   function renderKeymapGrid() {
     if (!keymapGrid) return;
+    editingPlayer = 0;
+    const oldSwitch = document.getElementById('playerKeymapSwitch');
+    if (oldSwitch) oldSwitch.remove();
+    ensurePhysicalGamepadSectionInModal();
     const titleEl = document.getElementById('keymapTitle');
     if (titleEl) {
       const sysLabel = selectedConsoleName ? selectedConsoleName : 'Γενική Διάταξη';
@@ -2520,7 +2598,8 @@
       statusEl.style.color = '#ff4444';
       return;
     }
-    currentKeymap = loadKeymapForCore(getActiveConsoleKeyProfileId());
+    editingPlayer = 0;
+    currentKeymap = loadKeymapForCore(getActiveConsoleKeyProfileId(), 0);
     listeningInputId = null;
     renderKeymapGrid();
     keymapBackdrop.classList.add('open');
@@ -2538,7 +2617,7 @@
     closeKeymapModal();
   });
   if (resetKeymapBtn) resetKeymapBtn.addEventListener('click', () => {
-    currentKeymap = Object.assign({}, DEFAULT_KEYMAP);
+    currentKeymap = Object.assign({}, getDefaultsForPlayer(editingPlayer));
     saveKeymap();
     renderKeymapGrid();
   });
@@ -2548,15 +2627,24 @@
     });
   }
 
-  function findInputIdsForKey(e) {
-    const activeMap = loadKeymapForCore(getActiveConsoleKeyProfileId());
+  function findInputsForKey(e) {
+    const core = getActiveConsoleKeyProfileId();
+    const mapP1 = loadKeymapForCore(core, 0);
+    const mapP2 = loadKeymapForCore(core, 1);
     const matched = [];
     const k = e.key;
     const kl = (k || '').toLowerCase();
-    for (const [idStr, mapped] of Object.entries(activeMap)) {
+
+    for (const [idStr, mapped] of Object.entries(mapP1)) {
       if (!mapped) continue;
       if (mapped === k || mapped.toLowerCase() === kl) {
-        matched.push(Number(idStr));
+        matched.push({ player: 0, id: Number(idStr) });
+      }
+    }
+    for (const [idStr, mapped] of Object.entries(mapP2)) {
+      if (!mapped) continue;
+      if (mapped === k || mapped.toLowerCase() === kl) {
+        matched.push({ player: 1, id: Number(idStr) });
       }
     }
     return matched;
@@ -2586,19 +2674,305 @@
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
 
-    const ids = findInputIdsForKey(e);
-    if (ids.length > 0 && window.EJS_emulator) {
-      ids.forEach(id => sendKeyId(id, 1));
+    const inputs = findInputsForKey(e);
+    if (inputs.length > 0 && window.EJS_emulator) {
+      inputs.forEach(item => sendKeyId(item.id, 1, item.player));
     }
   });
 
   window.addEventListener('keyup', (e) => {
     if (listeningInputId !== null) return;
-    const ids = findInputIdsForKey(e);
-    if (ids.length > 0 && window.EJS_emulator) {
-      ids.forEach(id => sendKeyId(id, 0));
+    const inputs = findInputsForKey(e);
+    if (inputs.length > 0 && window.EJS_emulator) {
+      inputs.forEach(item => sendKeyId(item.id, 0, item.player));
     }
   });
+
+
+  // --- PHYSICAL GAMEPAD API BRIDGE (2 PLAYERS / MULTIPLE CONTROLLERS) ---
+  const PHYSICAL_GP_STORAGE_KEY = 'plous_emulator_phys_gp_v1';
+  let physicalGamepadAssignment = { 0: 'auto', 1: 'auto' }; // 'auto' or connected gamepad index (0, 1, ...)
+  let prevPhysGamepadState = {}; // key: `${player}_${inputId}` -> 0 or 1
+  let lastKnownGamepadsInfo = [];
+
+  function loadPhysGamepadConfig() {
+    try {
+      const raw = localStorage.getItem(PHYSICAL_GP_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          physicalGamepadAssignment[0] = parsed[0] !== undefined ? parsed[0] : 'auto';
+          physicalGamepadAssignment[1] = parsed[1] !== undefined ? parsed[1] : 'auto';
+        }
+      }
+    } catch (e) {}
+  }
+
+  function savePhysGamepadConfig() {
+    try {
+      localStorage.setItem(PHYSICAL_GP_STORAGE_KEY, JSON.stringify(physicalGamepadAssignment));
+    } catch (e) {}
+  }
+
+  loadPhysGamepadConfig();
+
+  function getConnectedGamepadsList() {
+    if (!navigator.getGamepads) return [];
+    const rawList = navigator.getGamepads();
+    const list = [];
+    if (!rawList) return list;
+    for (let i = 0; i < rawList.length; i++) {
+      const gp = rawList[i];
+      if (gp && gp.connected) {
+        list.push({
+          index: gp.index,
+          id: gp.id || ('Gamepad #' + (gp.index + 1)),
+          buttons: gp.buttons || [],
+          axes: gp.axes || []
+        });
+      }
+    }
+    return list;
+  }
+
+  function resolveGamepadForPlayer(playerIdx, connectedList) {
+    if (!connectedList || connectedList.length === 0) return null;
+    const assigned = physicalGamepadAssignment[playerIdx];
+    if (assigned !== undefined && assigned !== null && assigned !== 'auto') {
+      const foundExplicit = connectedList.find(g => String(g.index) === String(assigned));
+      if (foundExplicit) return foundExplicit;
+      return null;
+    }
+    // Auto mode:
+    // If P1 has an explicit index and P2 is auto, P2 skips P1's explicit index if possible
+    const p1Explicit = physicalGamepadAssignment[0];
+    if (playerIdx === 0) {
+      return connectedList[0] || null;
+    } else {
+      if (p1Explicit !== 'auto') {
+        const other = connectedList.find(g => String(g.index) !== String(p1Explicit));
+        return other || null;
+      }
+      return connectedList[1] || null;
+    }
+  }
+
+  function extractInputsFromPhysicalGamepad(gp) {
+    // Returns a Set of EmulatorJS input IDs currently pressed on this physical gamepad
+    const pressedIds = new Set();
+    if (!gp) return pressedIds;
+
+    const b = gp.buttons || [];
+    const isPressed = (idx) => Boolean(b[idx] && (b[idx].pressed || b[idx].value > 0.5));
+
+    // Standard mapping (W3C Gamepad):
+    // 0: A / Cross -> EJS 0 (B/Cross) or 8? In EJS: 0 = B/Cross, 8 = A/Circle, 1 = Y/Square, 9 = X/Triangle
+    if (isPressed(0)) pressedIds.add(0);
+    if (isPressed(1)) pressedIds.add(8);
+    if (isPressed(2)) pressedIds.add(1);
+    if (isPressed(3)) pressedIds.add(9);
+
+    // Shoulders
+    if (isPressed(4)) pressedIds.add(10); // L1 / L
+    if (isPressed(5)) pressedIds.add(11); // R1 / R
+    if (isPressed(6)) pressedIds.add(12); // L2 / Z
+    if (isPressed(7)) pressedIds.add(13); // R2
+
+    // Select & Start
+    if (isPressed(8)) pressedIds.add(2);  // Select / Back
+    if (isPressed(9)) pressedIds.add(3);  // Start
+
+    // D-pad buttons
+    if (isPressed(12)) pressedIds.add(4); // Up
+    if (isPressed(13)) pressedIds.add(5); // Down
+    if (isPressed(14)) pressedIds.add(6); // Left
+    if (isPressed(15)) pressedIds.add(7); // Right
+
+    // Left analog stick axes (0 = X, 1 = Y)
+    const axes = gp.axes || [];
+    const deadzone = 0.45;
+    if (typeof axes[1] === 'number') {
+      if (axes[1] < -deadzone) pressedIds.add(4);
+      if (axes[1] > deadzone) pressedIds.add(5);
+    }
+    if (typeof axes[0] === 'number') {
+      if (axes[0] < -deadzone) pressedIds.add(6);
+      if (axes[0] > deadzone) pressedIds.add(7);
+    }
+
+    return pressedIds;
+  }
+
+  function updatePhysicalGamepadStatusBar(connectedList) {
+    const statusBar = document.getElementById('physGamepadStatusBar');
+    if (!statusBar) return;
+    const p1Gp = resolveGamepadForPlayer(0, connectedList);
+    const p2Gp = resolveGamepadForPlayer(1, connectedList);
+
+    if (connectedList.length === 0) {
+      statusBar.textContent = 'Δεν εντοπίστηκε φυσικό gamepad. Σύνδεσε gamepad και πάτησε ένα κουμπί.';
+      statusBar.style.color = '#94a3b8';
+      return;
+    }
+
+    const p1Txt = p1Gp ? ('P1: ' + p1Gp.id) : 'P1: Ανενεργό';
+    const p2Txt = p2Gp ? ('P2: ' + p2Gp.id) : 'P2: Ανενεργό';
+    statusBar.textContent = 'Συνδεδεμένα (' + connectedList.length + ') — ' + p1Txt + ' | ' + p2Txt;
+    statusBar.style.color = '#00f0ff';
+  }
+
+  function ensurePhysicalGamepadSectionInModal() {
+    const bodyEl = keymapBackdrop ? keymapBackdrop.querySelector('.keymap-body') : null;
+    if (!bodyEl) return;
+
+    const connectedList = getConnectedGamepadsList();
+    let box = document.getElementById('physGamepadBox');
+
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'physGamepadBox';
+      box.style.cssText = 'background:#12171e;border:1px solid rgba(0,240,255,0.35);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;';
+
+      const hdr = document.createElement('div');
+      hdr.style.cssText = 'font-size:0.82rem;font-weight:700;color:var(--neon);';
+      hdr.textContent = '🎮 Φυσικά Gamepads (2 Παίκτες)';
+
+      const statusLine = document.createElement('div');
+      statusLine.id = 'physGamepadStatusBar';
+      statusLine.style.cssText = 'font-size:0.76rem;color:#94a3b8;';
+
+      const rowsWrap = document.createElement('div');
+      rowsWrap.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;';
+
+      const makePlayerSelectRow = (pIdx, labelTxt) => {
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;background:#181f28;padding:8px;border-radius:6px;border:1px solid #26303d;';
+        const lbl = document.createElement('label');
+        lbl.textContent = labelTxt;
+        lbl.style.cssText = 'font-size:0.76rem;font-weight:700;color:#e2e8f0;';
+        const sel = document.createElement('select');
+        sel.id = 'physGpSelect_p' + (pIdx + 1);
+        sel.style.cssText = 'background:#0c1015;color:#00f0ff;border:1px solid #334155;border-radius:5px;padding:5px 7px;font-size:0.75rem;';
+        sel.addEventListener('change', () => {
+          physicalGamepadAssignment[pIdx] = sel.value;
+          savePhysGamepadConfig();
+          updatePhysicalGamepadStatusBar(getConnectedGamepadsList());
+        });
+        wrap.appendChild(lbl);
+        wrap.appendChild(sel);
+        return wrap;
+      };
+
+      rowsWrap.appendChild(makePlayerSelectRow(0, 'Χειριστήριο Παίκτη 1 (P1)'));
+      rowsWrap.appendChild(makePlayerSelectRow(1, 'Χειριστήριο Παίκτη 2 (P2)'));
+
+      box.appendChild(hdr);
+      box.appendChild(statusLine);
+      box.appendChild(rowsWrap);
+    }
+
+    if (keymapGrid && keymapGrid.parentElement === bodyEl) {
+      bodyEl.insertBefore(box, keymapGrid);
+    } else if (!box.parentElement) {
+      bodyEl.appendChild(box);
+    }
+
+    refreshPhysicalGamepadSelectOptions(connectedList);
+  }
+
+  function refreshPhysicalGamepadSelectOptions(connectedList) {
+    const sel1 = document.getElementById('physGpSelect_p1');
+    const sel2 = document.getElementById('physGpSelect_p2');
+    if (!sel1 || !sel2) return;
+
+    const buildOpts = (sel, pIdx) => {
+      const currentVal = String(physicalGamepadAssignment[pIdx] !== undefined ? physicalGamepadAssignment[pIdx] : 'auto');
+      sel.innerHTML = '';
+
+      const optAuto = document.createElement('option');
+      optAuto.value = 'auto';
+      optAuto.textContent = pIdx === 0 ? 'Αυτόματο (1ο gamepad)' : 'Αυτόματο (2ο gamepad)';
+      sel.appendChild(optAuto);
+
+      const optNone = document.createElement('option');
+      optNone.value = 'none';
+      optNone.textContent = 'Κανένα (Απενεργοποίηση)';
+      sel.appendChild(optNone);
+
+      connectedList.forEach(gp => {
+        const opt = document.createElement('option');
+        opt.value = String(gp.index);
+        opt.textContent = '#' + (gp.index + 1) + ' — ' + gp.id;
+        sel.appendChild(opt);
+      });
+
+      const hasCurrent = Array.from(sel.options).some(o => o.value === currentVal);
+      sel.value = hasCurrent ? currentVal : 'auto';
+    };
+
+    buildOpts(sel1, 0);
+    buildOpts(sel2, 1);
+    updatePhysicalGamepadStatusBar(connectedList);
+  }
+
+  function pollPhysicalGamepadsLoop() {
+    const connectedList = getConnectedGamepadsList();
+    const signature = connectedList.map(g => g.index + ':' + g.id).join('|');
+    const prevSignature = lastKnownGamepadsInfo.map(g => g.index + ':' + g.id).join('|');
+    if (signature !== prevSignature) {
+      lastKnownGamepadsInfo = connectedList;
+      if (keymapBackdrop && keymapBackdrop.classList.contains('open')) {
+        ensurePhysicalGamepadSectionInModal();
+      }
+    }
+
+    if (window.EJS_emulator && (!keymapBackdrop || !keymapBackdrop.classList.contains('open'))) {
+      [0, 1].forEach(playerIdx => {
+        const gp = resolveGamepadForPlayer(playerIdx, connectedList);
+        const pressedSet = gp ? extractInputsFromPhysicalGamepad(gp) : new Set();
+
+        // Release any previously pressed inputs for this player that are no longer pressed
+        Object.keys(prevPhysGamepadState).forEach(k => {
+          if (k.startsWith(playerIdx + '_') && prevPhysGamepadState[k] === 1) {
+            const inputId = Number(k.split('_')[1]);
+            if (!pressedSet.has(inputId)) {
+              prevPhysGamepadState[k] = 0;
+              sendKeyId(inputId, 0, playerIdx);
+            }
+          }
+        });
+
+        // Press active inputs
+        pressedSet.forEach(inputId => {
+          const k = playerIdx + '_' + inputId;
+          if (prevPhysGamepadState[k] !== 1) {
+            prevPhysGamepadState[k] = 1;
+            sendKeyId(inputId, 1, playerIdx);
+          }
+        });
+      });
+    }
+
+    requestAnimationFrame(pollPhysicalGamepadsLoop);
+  }
+
+  window.addEventListener('gamepadconnected', () => {
+    const list = getConnectedGamepadsList();
+    lastKnownGamepadsInfo = list;
+    if (keymapBackdrop && keymapBackdrop.classList.contains('open')) {
+      ensurePhysicalGamepadSectionInModal();
+    }
+  });
+
+  window.addEventListener('gamepaddisconnected', () => {
+    const list = getConnectedGamepadsList();
+    lastKnownGamepadsInfo = list;
+    if (keymapBackdrop && keymapBackdrop.classList.contains('open')) {
+      ensurePhysicalGamepadSectionInModal();
+    }
+  });
+
+  requestAnimationFrame(pollPhysicalGamepadsLoop);
 
 })();
 </script>
