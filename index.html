@@ -817,7 +817,31 @@
     align-items: center;
   }
 
-  @media (min-width: 768px) and (max-width: 1199px) and (orientation: landscape) {
+  /* Κινητά (μικρές οθόνες < 768px) */
+  @media (max-width: 767px) and (orientation: portrait) {
+    body:not(.fs-mode) #emulator-container {
+      max-height: 44vh;
+    }
+    body:not(.fs-mode) .top-controls-row {
+      flex-wrap: wrap;
+    }
+    body:not(.fs-mode) .gamepad-main-row {
+      gap: 12px;
+    }
+  }
+
+  @media (max-width: 767px) and (orientation: landscape) {
+    body:not(.fs-mode) main {
+      gap: 12px;
+      padding: 0 12px;
+    }
+    body:not(.fs-mode) #emulator-container {
+      max-height: 68vh;
+    }
+  }
+
+  /* Τάμπλετ (768px – 1024px) */
+  @media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
     body:not(.fs-mode) main {
       flex-direction: row;
       align-items: flex-start;
@@ -825,8 +849,9 @@
     }
     body:not(.fs-mode) #emulator-container {
       flex: 1;
-      max-width: calc(100% - 340px);
-      min-height: 460px;
+      max-width: calc(100% - 330px);
+      min-height: 420px;
+      max-height: 76vh;
     }
     body:not(.fs-mode) #sidebar {
       width: 310px;
@@ -834,44 +859,75 @@
     }
   }
 
-  @media (min-width: 768px) and (max-width: 1199px) and (orientation: portrait) {
+  @media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
+    body:not(.fs-mode) main {
+      max-width: 820px;
+    }
     body:not(.fs-mode) #emulator-container {
-      max-height: 56vh;
+      max-height: 52vh;
     }
     body:not(.fs-mode) .gamepad-main-row {
-      justify-content: space-between;
+      justify-content: space-around;
     }
   }
 
-  @media (min-width: 1200px) and (orientation: landscape) {
+  /* Φορητοί υπολογιστές / Laptops (1025px – 1439px) */
+  @media (min-width: 1025px) and (max-width: 1439px) and (orientation: landscape) {
     body:not(.fs-mode) main {
       flex-direction: row;
       align-items: flex-start;
       padding: 0 20px;
+      max-width: 1320px;
     }
     body:not(.fs-mode) #emulator-container {
       flex: 1;
-      max-width: calc(100% - 400px);
-      min-height: 550px;
+      max-width: calc(100% - 370px);
+      min-height: 480px;
+      max-height: 78vh;
     }
     body:not(.fs-mode) #sidebar {
-      width: 370px;
+      width: 350px;
       flex-shrink: 0;
     }
     body:not(.fs-mode) .gamepad-main-row {
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
   }
 
-  @media (min-width: 1200px) and (orientation: portrait) {
+  /* Σταθεροί υπολογιστές / Desktops (>= 1440px) */
+  @media (min-width: 1440px) and (orientation: landscape) {
+    body:not(.fs-mode) main {
+      flex-direction: row;
+      align-items: flex-start;
+      padding: 0 28px;
+      max-width: 1600px;
+    }
+    body:not(.fs-mode) #emulator-container {
+      flex: 1;
+      max-width: calc(100% - 430px);
+      min-height: 580px;
+      max-height: 82vh;
+    }
+    body:not(.fs-mode) #sidebar {
+      width: 400px;
+      flex-shrink: 0;
+    }
+    body:not(.fs-mode) .gamepad-main-row {
+      flex-direction: column;
+      gap: 20px;
+    }
+  }
+
+  /* Οποιαδήποτε μεγάλη οθόνη σε κατακόρυφο προσανατολισμό (>= 1025px portrait) */
+  @media (min-width: 1025px) and (orientation: portrait) {
     body:not(.fs-mode) main {
       flex-direction: column;
       max-width: 960px;
     }
     body:not(.fs-mode) #emulator-container {
       width: 100%;
-      max-height: 62vh;
+      max-height: 60vh;
     }
     body:not(.fs-mode) .gamepad-main-row {
       flex-direction: row;
