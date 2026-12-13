@@ -535,7 +535,6 @@
     box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
   }
   .sys-btn-menu:active { background: #94a3b8; color: #050505; }
-
   .sys-btn-pause {
     background: rgba(255, 190, 11, 0.15);
     border-color: #ffbe0b;
@@ -720,7 +719,6 @@
   body.fs-mode .btn-row,
   body.fs-mode .top-controls-row,
   body.fs-mode #consoles,
-
   body.fs-mode .system-menu-bar,
   body.fs-mode .gamepad-top-bar {
     display: none !important;
@@ -882,6 +880,177 @@
       justify-content: space-around;
     }
   }
+
+  /* --- ΡΥΘΜΙΣΗ ΠΛΗΚΤΡΩΝ ΠΛΗΚΤΡΟΛΟΓΙΟΥ (MODAL) --- */
+  .keymap-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(4px);
+    z-index: 20000;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+  }
+  .keymap-modal-backdrop.open {
+    display: flex;
+  }
+  .keymap-modal {
+    width: 100%;
+    max-width: 640px;
+    max-height: 85vh;
+    background: #101317;
+    border: 1px solid var(--neon);
+    border-radius: 10px;
+    box-shadow: 0 0 28px rgba(0, 240, 255, 0.22);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .keymap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid #222;
+    background: #0b0e12;
+  }
+  .keymap-header h2 {
+    font-size: 1rem;
+    color: var(--neon);
+    letter-spacing: 0.6px;
+  }
+  .keymap-close-btn {
+    background: rgba(255, 77, 109, 0.15);
+    color: #ff8fa3;
+    border: 1px solid #ff4d6d;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .keymap-body {
+    padding: 14px 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .keymap-hint {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+  .keymap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 8px;
+  }
+  .keymap-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #161b22;
+    border: 1px solid #262e38;
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  .keymap-action-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+  .keymap-key-btn {
+    min-width: 84px;
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--neon);
+    background: rgba(0, 240, 255, 0.12);
+    color: var(--neon);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .keymap-key-btn.listening {
+    background: #ffbe0b;
+    border-color: #ffbe0b;
+    color: #050505;
+  }
+  .keymap-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-top: 1px solid #222;
+    background: #0b0e12;
+  }
+  .keymap-reset-btn {
+    background: #1d222a;
+    color: #cbd5e1;
+    border: 1px solid #3a4452;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* --- DESKTOP / LAPTOP HORIZONTAL COMPACT LAYOUT (>= 1200px landscape) --- */
+  body.is-desktop-device:not(.fs-mode) .custom-gamepad:not(.desktop-force-show) {
+    display: none !important;
+  }
+
+  @media (min-width: 1200px) and (orientation: landscape) {
+    body:not(.fs-mode) header {
+      padding: 12px 15px;
+      margin-bottom: 10px;
+    }
+    body:not(.fs-mode) h1 {
+      font-size: 1.35rem;
+    }
+    body:not(.fs-mode) main {
+      flex-direction: column;
+      align-items: center;
+      padding: 0 20px;
+      gap: 14px;
+      max-width: 1240px;
+    }
+    body:not(.fs-mode) #emulator-container {
+      flex: unset;
+      width: 100%;
+      max-width: 980px;
+      height: auto;
+      max-height: 64vh;
+      min-height: 360px;
+      aspect-ratio: 16 / 9;
+    }
+    body:not(.fs-mode) #sidebar {
+      width: 100%;
+      max-width: 980px;
+      flex-shrink: 0;
+      gap: 10px;
+    }
+    body:not(.fs-mode) .top-controls-row {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+    body:not(.fs-mode) .gamepad-main-row {
+      flex-direction: row;
+      justify-content: space-around;
+      align-items: center;
+      gap: 18px;
+    }
+    body:not(.fs-mode) footer {
+      padding: 12px;
+      margin-top: 12px;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -897,10 +1066,12 @@
     <div id="status">Επίλεξε κονσόλα από τη λίστα και στη συνέχεια ROM</div>
 
     <div class="top-controls-row">
-      <button type="button" class="sys-btn-menu sys-menu-wide" id="ejsMenuToggleBtn">☰ ΜΕΝΟΥ ΣΥΣΤΗΜΑΤΟΣ</button>
+      <button type="button" class="sys-btn-menu sys-menu-wide" id="ejsMenuToggleBtn">☰ Menu</button>
       <label class="btn" for="romInput">📂 Επιλογή ROM</label>
       <button type="button" class="btn btn-fullscreen" id="fsToggleBtn">⛶ Πλήρης Οθόνη</button>
-      <button type="button" class="sys-btn-menu sys-reset-outside" id="resetStartBtn">↺ ΑΡΧΗ</button>
+      <button type="button" class="sys-btn-menu sys-reset-outside" id="resetStartBtn">↺ Restart</button>
+      <button type="button" class="btn" id="toggleDesktopPadBtn">🎮 Χειριστήριο</button>
+      <button type="button" class="btn" id="openKeymapBtn">⌨ Πλήκτρα</button>
     </div>
     <input type="file" id="romInput">
 
@@ -1068,6 +1239,24 @@
 
   </div>
 </main>
+
+
+<div class="keymap-modal-backdrop" id="keymapModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="keymapTitle">
+  <div class="keymap-modal">
+    <div class="keymap-header">
+      <h2 id="keymapTitle">⌨ Ρύθμιση Πλήκτρων Πληκτρολογίου</h2>
+      <button type="button" class="keymap-close-btn" id="closeKeymapBtn">✕ Κλείσιμο</button>
+    </div>
+    <div class="keymap-body">
+      <p class="keymap-hint">Πάτησε πάνω σε ένα πλήκτρο δεξιά και στη συνέχεια πάτησε το πλήκτρο του πληκτρολογίου που θέλεις να αντιστοιχίσεις. Οι αλλαγές αποθηκεύονται αυτόματα.</p>
+      <div class="keymap-grid" id="keymapGrid"></div>
+    </div>
+    <div class="keymap-footer">
+      <button type="button" class="keymap-reset-btn" id="resetKeymapBtn">↺ Επαναφορά Προεπιλογών</button>
+      <button type="button" class="btn btn-fullscreen" id="saveKeymapBtn" style="flex:0 0 auto;padding:8px 16px;">✔ ΟΚ</button>
+    </div>
+  </div>
+</div>
 
 <footer>
   <p>&copy; 2024 Plou's Emulator. All rights reserved.</p>
@@ -1652,55 +1841,15 @@
   };
 
   function resetToStartSelection() {
-    if (document.body.classList.contains('fs-mode')) {
-      exitFullscreen();
-    }
-
-    resetAnalogStick();
-
-    const emu = window.EJS_emulator;
-    if (emu) {
-      try {
-        if (typeof emu.pause === 'function') emu.pause();
-      } catch (e) {}
-    }
-
-    const container = document.getElementById('emulator-container');
-    if (container) container.innerHTML = '';
-    window.EJS_emulator = undefined;
-    window.EJS_gameUrl = undefined;
-    window.EJS_gameName = undefined;
-
     if (currentBlobUrl) {
-      URL.revokeObjectURL(currentBlobUrl);
+      try { URL.revokeObjectURL(currentBlobUrl); } catch (e) {}
       currentBlobUrl = null;
     }
-
-    const romInput = document.getElementById('romInput');
-    if (romInput) romInput.value = '';
-
-    selectedCore = null;
-    selectedConsoleName = null;
-    activeProfile = null;
-    currentStickMode = 'dpad';
-
-    document.querySelectorAll('.console-btn').forEach(b => b.classList.remove('selected-console'));
-    gamepadEl.classList.remove('active-gamepad');
-
-    const pauseBtn = document.getElementById('pauseToggleBtn');
-    if (pauseBtn) pauseBtn.textContent = '⏸ PAUSE';
-
-    const mainToggle = document.getElementById('mainToggle');
-    const consolesWrapper = document.getElementById('consolesWrapper');
-    if (mainToggle && consolesWrapper) {
-      mainToggle.classList.add('active');
-      consolesWrapper.classList.add('active');
+    try {
+      window.location.reload();
+    } catch (e) {
+      window.location.href = window.location.href;
     }
-
-    statusEl.textContent = 'Επίλεξε κονσόλα από τη λίστα και στη συνέχεια ROM';
-    statusEl.style.color = '#888';
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function syncPauseButtonLabel() {
@@ -1985,6 +2134,209 @@
       document.querySelectorAll('.brand-container').forEach(c => c.classList.remove('active'));
       if (!isActive) container.classList.add('active');
     });
+  });
+
+
+  // --- DESKTOP GAMEPAD TOGGLE & KEYBOARD MAPPING ---
+  const toggleDesktopPadBtn = document.getElementById('toggleDesktopPadBtn');
+  const openKeymapBtn = document.getElementById('openKeymapBtn');
+  const keymapBackdrop = document.getElementById('keymapModalBackdrop');
+  const closeKeymapBtn = document.getElementById('closeKeymapBtn');
+  const saveKeymapBtn = document.getElementById('saveKeymapBtn');
+  const resetKeymapBtn = document.getElementById('resetKeymapBtn');
+  const keymapGrid = document.getElementById('keymapGrid');
+
+  let desktopGamepadVisible = false;
+  function syncDesktopPadButton() {
+    if (!toggleDesktopPadBtn) return;
+    gamepadEl.classList.toggle('desktop-force-show', desktopGamepadVisible);
+    toggleDesktopPadBtn.textContent = desktopGamepadVisible ? '🎮 Απόκρυψη Pad' : '🎮 Χειριστήριο';
+  }
+  syncDesktopPadButton();
+
+  if (toggleDesktopPadBtn) {
+    toggleDesktopPadBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!selectedCore) {
+        statusEl.textContent = 'Πρώτα επίλεξε κονσόλα για να εμφανιστεί το χειριστήριο.';
+        statusEl.style.color = '#ffbe0b';
+        return;
+      }
+      desktopGamepadVisible = !desktopGamepadVisible;
+      syncDesktopPadButton();
+    });
+  }
+
+  const KEYMAP_STORAGE_KEY = 'plous_emulator_keymap_v1';
+  const DEFAULT_KEYMAP = {
+    4: 'ArrowUp',
+    5: 'ArrowDown',
+    6: 'ArrowLeft',
+    7: 'ArrowRight',
+    0: 'z',
+    8: 'x',
+    1: 'a',
+    9: 's',
+    10: 'q',
+    11: 'w',
+    12: 'e',
+    13: 'r',
+    2: 'Shift',
+    3: 'Enter'
+  };
+
+  const INPUT_LABELS = [
+    { id: 4, label: 'Πάνω (Up)' },
+    { id: 5, label: 'Κάτω (Down)' },
+    { id: 6, label: 'Αριστερά (Left)' },
+    { id: 7, label: 'Δεξιά (Right)' },
+    { id: 0, label: 'Κουμπί B / 1 / ×' },
+    { id: 8, label: 'Κουμπί A / 2 / ○' },
+    { id: 1, label: 'Κουμπί Y / X / □' },
+    { id: 9, label: 'Κουμπί X / Y / △' },
+    { id: 10, label: 'L / L1' },
+    { id: 11, label: 'R / R1' },
+    { id: 12, label: 'L2 / Z' },
+    { id: 13, label: 'R2 / C' },
+    { id: 2, label: 'SELECT' },
+    { id: 3, label: 'START' }
+  ];
+
+  function loadKeymap() {
+    try {
+      const raw = localStorage.getItem(KEYMAP_STORAGE_KEY);
+      if (!raw) return Object.assign({}, DEFAULT_KEYMAP);
+      const parsed = JSON.parse(raw);
+      return Object.assign({}, DEFAULT_KEYMAP, parsed);
+    } catch (e) {
+      return Object.assign({}, DEFAULT_KEYMAP);
+    }
+  }
+
+  let currentKeymap = loadKeymap();
+  let listeningInputId = null;
+
+  function formatKeyDisplay(codeOrKey) {
+    if (!codeOrKey) return '—';
+    if (codeOrKey === ' ') return 'Space';
+    return String(codeOrKey);
+  }
+
+  function saveKeymap() {
+    try {
+      localStorage.setItem(KEYMAP_STORAGE_KEY, JSON.stringify(currentKeymap));
+    } catch (e) {}
+  }
+
+  function renderKeymapGrid() {
+    if (!keymapGrid) return;
+    keymapGrid.innerHTML = '';
+    INPUT_LABELS.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'keymap-row';
+
+      const lbl = document.createElement('span');
+      lbl.className = 'keymap-action-label';
+      lbl.textContent = item.label;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'keymap-key-btn';
+      const isListening = listeningInputId === item.id;
+      if (isListening) btn.classList.add('listening');
+      btn.textContent = isListening ? 'Πάτα πλήκτρο...' : formatKeyDisplay(currentKeymap[item.id]);
+
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        listeningInputId = (listeningInputId === item.id) ? null : item.id;
+        renderKeymapGrid();
+      });
+
+      row.appendChild(lbl);
+      row.appendChild(btn);
+      keymapGrid.appendChild(row);
+    });
+  }
+
+  function openKeymapModal() {
+    listeningInputId = null;
+    renderKeymapGrid();
+    keymapBackdrop.classList.add('open');
+  }
+
+  function closeKeymapModal() {
+    listeningInputId = null;
+    keymapBackdrop.classList.remove('open');
+  }
+
+  if (openKeymapBtn) openKeymapBtn.addEventListener('click', openKeymapModal);
+  if (closeKeymapBtn) closeKeymapBtn.addEventListener('click', closeKeymapModal);
+  if (saveKeymapBtn) saveKeymapBtn.addEventListener('click', () => {
+    saveKeymap();
+    closeKeymapModal();
+  });
+  if (resetKeymapBtn) resetKeymapBtn.addEventListener('click', () => {
+    currentKeymap = Object.assign({}, DEFAULT_KEYMAP);
+    saveKeymap();
+    renderKeymapGrid();
+  });
+  if (keymapBackdrop) {
+    keymapBackdrop.addEventListener('click', (e) => {
+      if (e.target === keymapBackdrop) closeKeymapModal();
+    });
+  }
+
+  function findInputIdsForKey(e) {
+    const matched = [];
+    const k = e.key;
+    const kl = (k || '').toLowerCase();
+    for (const [idStr, mapped] of Object.entries(currentKeymap)) {
+      if (!mapped) continue;
+      if (mapped === k || mapped.toLowerCase() === kl) {
+        matched.push(Number(idStr));
+      }
+    }
+    return matched;
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (listeningInputId !== null) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Escape') {
+        listeningInputId = null;
+        renderKeymapGrid();
+        return;
+      }
+      currentKeymap[listeningInputId] = e.key;
+      saveKeymap();
+      listeningInputId = null;
+      renderKeymapGrid();
+      return;
+    }
+
+    if (keymapBackdrop && keymapBackdrop.classList.contains('open')) {
+      if (e.key === 'Escape') closeKeymapModal();
+      return;
+    }
+
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+    const ids = findInputIdsForKey(e);
+    if (ids.length > 0 && window.EJS_emulator) {
+      ids.forEach(id => sendKeyId(id, 1));
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (listeningInputId !== null) return;
+    const ids = findInputIdsForKey(e);
+    if (ids.length > 0 && window.EJS_emulator) {
+      ids.forEach(id => sendKeyId(id, 0));
+    }
   });
 
 })();
