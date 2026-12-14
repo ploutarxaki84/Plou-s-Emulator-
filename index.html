@@ -67,11 +67,14 @@
     box-shadow: 0 0 25px rgba(0, 0, 0, 0.8);
   }
 
-  #emulator-container .ejs_virtual_gamepad,
-  #emulator-container [class*="virtualGamepad"],
-  #emulator-container [class*="virtual-gamepad"] {
+  body:not(.use-native-ejs-pad) #emulator-container .ejs_virtual_gamepad,
+  body:not(.use-native-ejs-pad) #emulator-container [class*="virtualGamepad"],
+  body:not(.use-native-ejs-pad) #emulator-container [class*="virtual-gamepad"] {
     display: none !important;
     pointer-events: none !important;
+  }
+  body.use-native-ejs-pad #gamepad.active-gamepad {
+    display: none !important;
   }
 
   #sidebar {
@@ -717,6 +720,9 @@
   body.fs-mode footer,
   body.fs-mode #status,
   body.fs-mode .btn-row,
+  body.fs-mode .controls-grid-primary,
+  body.fs-mode .controls-grid-secondary,
+  body.fs-mode .controls-pad-row,
   body.fs-mode .top-controls-row,
   body.fs-mode #consoles,
   body.fs-mode .system-menu-bar,
@@ -1035,8 +1041,16 @@
       flex-shrink: 0;
       gap: 10px;
     }
-    body:not(.fs-mode) .top-controls-row {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+    body:not(.fs-mode) .controls-grid-primary {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    body:not(.fs-mode) .controls-grid-secondary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    body:not(.fs-mode) .controls-pad-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }
     body:not(.fs-mode) .gamepad-main-row {
@@ -1049,6 +1063,47 @@
       padding: 12px;
       margin-top: 12px;
     }
+  }
+
+
+  #consolesModalBackdrop .main-toggle {
+    display: none;
+  }
+  #consolesModalBackdrop .consoles-wrapper {
+    display: flex;
+    margin-top: 0;
+  }
+  .controls-grid-primary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+  .controls-grid-secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+    width: 100%;
+  }
+  .controls-pad-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+    width: 100%;
+  }
+  .controls-grid-secondary .grid-span-center {
+    grid-column: auto;
+    width: 100%;
+    justify-self: stretch;
+  }
+  .grid-btn {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 10px;
+    font-size: 0.82rem;
+    white-space: nowrap;
   }
 
 </style>
@@ -1064,18 +1119,24 @@
 
   <div id="sidebar">
     <div id="status">Επίλεξε κονσόλα από τη λίστα και στη συνέχεια ROM</div>
-
-    <div class="top-controls-row">
-      <button type="button" class="sys-btn-menu sys-menu-wide" id="ejsMenuToggleBtn">☰ Menu</button>
-      <label class="btn" for="romInput">📂 Επιλογή ROM</label>
-      <button type="button" class="btn btn-fullscreen" id="fsToggleBtn">⛶ Πλήρης Οθόνη</button>
-      <button type="button" class="sys-btn-menu sys-reset-outside" id="resetStartBtn">↺ Restart</button>
-      <button type="button" class="btn" id="toggleDesktopPadBtn">🎮 Χειριστήριο</button>
-      <button type="button" class="btn" id="openKeymapBtn">⌨ Πλήκτρα</button>
+    <div class="controls-grid-primary">
+      <button type="button" class="btn grid-btn" id="openConsolesModalBtn">🖥 Υποστηριζόμενες κονσόλες</button>
+      <label class="btn grid-btn" for="romInput">📂 Εισαγωγή ROM</label>
+      <button type="button" class="sys-btn-menu sys-menu-wide grid-btn" id="ejsMenuToggleBtn">☰ Menu</button>
+      <button type="button" class="btn btn-fullscreen grid-btn" id="fsToggleBtn">⛶ Πλήρης οθόνη</button>
     </div>
     <input type="file" id="romInput">
 
-    <!-- Custom Gamepad (εμφανίζεται μόνο αφού επιλεγεί κονσόλα) -->
+    <div class="controls-grid-secondary">
+      <button type="button" class="sys-btn-menu sys-reset-outside grid-btn" id="resetStartBtn">↺ Restart</button>
+      <button type="button" class="btn grid-btn" id="openKeymapBtn">⌨ Πλήκτρα Pc/Lap Top</button>
+    </div>
+    <div class="controls-pad-row">
+      <button type="button" class="btn btn-fullscreen grid-btn" id="toggleDesktopPadBtn">🎮 Pad PC/Lap Top</button>
+      <button type="button" class="btn btn-fullscreen grid-btn" id="openGamepadsBtn">🕹 Gamepads</button>
+      <button type="button" class="btn btn-fullscreen grid-btn" id="toggleNativePadBtn">🕹 Pad in game</button>
+    </div>
+<!-- Custom Gamepad (εμφανίζεται μόνο αφού επιλεγεί κονσόλα) -->
     <div class="custom-gamepad" id="gamepad" data-theme="sega">
 
       <div class="gamepad-top-bar">
@@ -1089,6 +1150,7 @@
             <button type="button" class="stick-mode-btn active" id="modeDpadBtn" data-mode="dpad">Βελάκια</button>
             <button type="button" class="stick-mode-btn" id="modeAnalogBtn" data-mode="analog">Μοχλός</button>
           </div>
+          <button type="button" class="stick-mode-btn" id="gamepadTopNativeToggle" style="border:1px solid var(--accent-border);color:var(--accent);background:var(--accent-soft);">🕹 Pad in game</button>
         </div>
       </div>
 
@@ -1145,17 +1207,22 @@
             <button type="button" class="action-btn" data-slot="bot1">A</button>
             <button type="button" class="action-btn" data-slot="bot2">B</button>
             <button type="button" class="action-btn" data-slot="bot3">C</button>
-          </div>
-        </div>
-      </div>
+  </div>
+</main>
 
+
+
+<div class="keymap-modal-backdrop" id="consolesModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="consolesModalTitle">
+  <div class="keymap-modal">
+    <div class="keymap-header">
+      <h2 id="consolesModalTitle">🖥 Υποστηριζόμενες κονσόλες</h2>
+      <button type="button" class="keymap-close-btn" id="closeConsolesModalBtn">✕ Κλείσιμο</button>
     </div>
-
-    <div id="consoles">
+    <div class="keymap-body">
+      <div id="consoles">
       <div class="main-toggle" id="mainToggle">Υποστηριζόμενες Κονσόλες</div>
       <div class="consoles-wrapper" id="consolesWrapper">
-
-        <div class="brand-container brand-nintendo">
+<div class="brand-container brand-nintendo">
           <div class="brand-header">Nintendo</div>
           <div class="brand-content">
             <div class="brand-desc">NES, SNES, N64, Game Boy, GBA, NDS.</div>
@@ -1170,7 +1237,7 @@
           </div>
         </div>
 
-        <div class="brand-container brand-sega">
+<div class="brand-container brand-sega">
           <div class="brand-header">Sega</div>
           <div class="brand-content">
             <div class="brand-desc">Mega Drive, Master System, Game Gear, 32X.</div>
@@ -1183,7 +1250,7 @@
           </div>
         </div>
 
-        <div class="brand-container brand-sony">
+<div class="brand-container brand-sony">
           <div class="brand-header">Sony</div>
           <div class="brand-content">
             <div class="brand-desc">PlayStation 1, PSP.</div>
@@ -1194,7 +1261,7 @@
           </div>
         </div>
 
-        <div class="brand-container brand-atari">
+<div class="brand-container brand-atari">
           <div class="brand-header">Atari</div>
           <div class="brand-content">
             <div class="brand-desc">Atari 2600, 5200, 7800, Lynx, Jaguar.</div>
@@ -1208,7 +1275,7 @@
           </div>
         </div>
 
-        <div class="brand-container brand-arcade">
+<div class="brand-container brand-arcade">
           <div class="brand-header">Arcade</div>
           <div class="brand-content">
             <div class="brand-desc">MAME, FBNeo, Neo Geo Pocket.</div>
@@ -1220,7 +1287,7 @@
           </div>
         </div>
 
-        <div class="brand-container brand-other">
+<div class="brand-container brand-other">
           <div class="brand-header">Υπολογιστές & Άλλα</div>
           <div class="brand-content">
             <div class="brand-desc">TurboGrafx-16, WonderSwan, Commodore 64, Amiga, MS-DOS.</div>
@@ -1233,13 +1300,27 @@
             </div>
           </div>
         </div>
-
       </div>
     </div>
 
+        
+    </div>
   </div>
-</main>
+</div>
 
+<div class="keymap-modal-backdrop" id="gamepadsModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="gamepadsModalTitle">
+  <div class="keymap-modal">
+    <div class="keymap-header">
+      <h2 id="gamepadsModalTitle">🕹 Φυσικά Gamepads (2 Παίκτες)</h2>
+      <button type="button" class="keymap-close-btn" id="closeGamepadsModalBtn">✕ Κλείσιμο</button>
+    </div>
+    <div class="keymap-body" id="gamepadsModalBody"></div>
+    <div class="keymap-footer">
+      <span class="keymap-hint">Αυτόματη ή χειροκίνητη αντιστοίχιση P1 / P2.</span>
+      <button type="button" class="btn btn-fullscreen" id="saveGamepadsModalBtn" style="flex:0 0 auto;padding:8px 16px;">✔ ΟΚ</button>
+    </div>
+  </div>
+</div>
 
 <div class="keymap-modal-backdrop" id="keymapModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="keymapTitle">
   <div class="keymap-modal">
@@ -1259,7 +1340,7 @@
 </div>
 
 <footer>
-  <p>&copy; 2024 Plou's Emulator. All rights reserved.</p>
+  <p>&copy; 1984 Plou's Emulator. All rights reserved.</p>
 </footer>
 
 <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
@@ -1288,6 +1369,7 @@
   const psCrossBtn = document.getElementById('psCrossBtn');
 
   const DIR_IDS = { up: 4, down: 5, left: 6, right: 7 };
+  const ANALOG_DIR_IDS = { up: 18, down: 19, left: 16, right: 17 };
 
   const CONSOLE_PROFILES = {
     segaMD: {
@@ -1392,7 +1474,7 @@
       border: 'rgba(34, 197, 94, 0.75)',
       useAnalogStick: true,
       hasSelect: false,
-      slots: { top1: { label: 'C-◀', id: 1 }, top2: { label: 'C-▲', id: 9 }, top3: { label: 'C-▶', id: 11 }, bot1: { label: 'B', id: 0 }, bot2: { label: 'A', id: 8 }, bot3: { label: 'C-▼', id: 10 } },
+      slots: { top1: { label: 'C-◀', id: 1 }, top2: { label: 'C-▲', id: 9 }, top3: { label: 'C-▶', id: 14 }, bot1: { label: 'B', id: 0 }, bot2: { label: 'A', id: 8 }, bot3: { label: 'C-▼', id: 15 } },
       shouldersLeft: [{ label: 'Z', id: 12 }, { label: 'L', id: 10 }],
       shouldersRight: [{ label: 'R', id: 11 }]
     },
@@ -1592,14 +1674,17 @@
   const DEADZONE = 10;
 
   function setStickDirections(newDirsSet) {
+    const isN64 = selectedCore === 'n64';
     activeStickDirs.forEach(dir => {
-      if (!newDirsSet.has(dir) && DIR_IDS[dir] !== undefined) {
-        sendKeyId(DIR_IDS[dir], 0);
+      if (!newDirsSet.has(dir)) {
+        if (DIR_IDS[dir] !== undefined) sendKeyId(DIR_IDS[dir], 0);
+        if (isN64 && ANALOG_DIR_IDS[dir] !== undefined) sendKeyId(ANALOG_DIR_IDS[dir], 0);
       }
     });
     newDirsSet.forEach(dir => {
-      if (!activeStickDirs.has(dir) && DIR_IDS[dir] !== undefined) {
-        sendKeyId(DIR_IDS[dir], 1);
+      if (!activeStickDirs.has(dir)) {
+        if (DIR_IDS[dir] !== undefined) sendKeyId(DIR_IDS[dir], 1);
+        if (isN64 && ANALOG_DIR_IDS[dir] !== undefined) sendKeyId(ANALOG_DIR_IDS[dir], 1);
       }
     });
     activeStickDirs = newDirsSet;
@@ -1831,13 +1916,13 @@
   EJS_color                   = '#00f0ff';
   EJS_backgroundColor         = '#050505';
   EJS_volume                  = 0.5;
-  EJS_VirtualGamepadSettings  = { enabled: false };
+  EJS_VirtualGamepadSettings  = { enabled: true };
 
   EJS_Buttons = {
-    playPause: false, restart: false, mute: false,
-    settings: true, fullscreen: false, saveState: false,
-    loadState: false, gamepad: false, cheat: false,
-    volume: true, screenshot: false
+    playPause: true, restart: true, mute: true,
+    settings: true, fullscreen: true, saveState: true,
+    loadState: true, gamepad: true, cheat: true,
+    volume: true, screenshot: true
   };
 
   function resetToStartSelection() {
@@ -2150,7 +2235,7 @@
   function syncDesktopPadButton() {
     if (!toggleDesktopPadBtn) return;
     gamepadEl.classList.toggle('desktop-force-show', desktopGamepadVisible);
-    toggleDesktopPadBtn.textContent = desktopGamepadVisible ? '🎮 Απόκρυψη Pad' : '🎮 Χειριστήριο';
+    toggleDesktopPadBtn.textContent = desktopGamepadVisible ? '🎮 Pad PC/Lap Top' : '🎮 Pad PC/Lap Top';
   }
   syncDesktopPadButton();
 
@@ -2165,6 +2250,44 @@
       }
       desktopGamepadVisible = !desktopGamepadVisible;
       syncDesktopPadButton();
+      statusEl.textContent = desktopGamepadVisible
+        ? 'Εμφάνιση Pad σε PC/Laptop.'
+        : 'Απόκρυψη Pad σε PC/Laptop.';
+      statusEl.style.color = '#00f0ff';
+    });
+  }
+
+  const toggleNativePadBtn = document.getElementById('toggleNativePadBtn');
+  let useNativeEjsPad = false;
+  const gamepadTopNativeToggle = document.getElementById('gamepadTopNativeToggle');
+  function syncNativePadButton() {
+    document.body.classList.toggle('use-native-ejs-pad', useNativeEjsPad);
+    const label = useNativeEjsPad ? '🕹 Pad out game' : '🕹 Pad in game';
+    if (toggleNativePadBtn) toggleNativePadBtn.textContent = label;
+    if (gamepadTopNativeToggle) gamepadTopNativeToggle.textContent = label;
+  }
+  if (gamepadTopNativeToggle) {
+    gamepadTopNativeToggle.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      useNativeEjsPad = !useNativeEjsPad;
+      syncNativePadButton();
+      statusEl.textContent = useNativeEjsPad
+        ? 'Ενεργοποίηση ενσωματωμένου Pad.'
+        : 'Ενεργοποίηση προσαρμοσμένου Pad.';
+      statusEl.style.color = '#00f0ff';
+    });
+  }
+  if (toggleNativePadBtn) {
+    toggleNativePadBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      useNativeEjsPad = !useNativeEjsPad;
+      syncNativePadButton();
+      statusEl.textContent = useNativeEjsPad
+        ? 'Ενεργοποίηση ενσωματωμένου Pad.'
+        : 'Ενεργοποίηση προσαρμοσμένου Pad.';
+      statusEl.style.color = '#00f0ff';
     });
   }
 
@@ -2792,12 +2915,24 @@
     const axes = gp.axes || [];
     const deadzone = 0.45;
     if (typeof axes[1] === 'number') {
-      if (axes[1] < -deadzone) pressedIds.add(4);
-      if (axes[1] > deadzone) pressedIds.add(5);
+      if (axes[1] < -deadzone) {
+        pressedIds.add(4);
+        if (selectedCore === 'n64') pressedIds.add(18);
+      }
+      if (axes[1] > deadzone) {
+        pressedIds.add(5);
+        if (selectedCore === 'n64') pressedIds.add(19);
+      }
     }
     if (typeof axes[0] === 'number') {
-      if (axes[0] < -deadzone) pressedIds.add(6);
-      if (axes[0] > deadzone) pressedIds.add(7);
+      if (axes[0] < -deadzone) {
+        pressedIds.add(6);
+        if (selectedCore === 'n64') pressedIds.add(16);
+      }
+      if (axes[0] > deadzone) {
+        pressedIds.add(7);
+        if (selectedCore === 'n64') pressedIds.add(17);
+      }
     }
 
     return pressedIds;
@@ -2821,8 +2956,12 @@
     statusBar.style.color = '#00f0ff';
   }
 
-  function ensurePhysicalGamepadSectionInModal() {
-    const bodyEl = keymapBackdrop ? keymapBackdrop.querySelector('.keymap-body') : null;
+  function ensurePhysicalGamepadSectionInModal(targetBody) {
+    const gamepadsBackdrop = document.getElementById('gamepadsModalBackdrop');
+    const gamepadsBody = document.getElementById('gamepadsModalBody');
+    const keymapBody = keymapBackdrop ? keymapBackdrop.querySelector('.keymap-body') : null;
+    const isGamepadsModalOpen = gamepadsBackdrop && gamepadsBackdrop.classList.contains('open');
+    const bodyEl = targetBody || (isGamepadsModalOpen ? gamepadsBody : keymapBody);
     if (!bodyEl) return;
 
     const connectedList = getConnectedGamepadsList();
@@ -2873,7 +3012,7 @@
 
     if (keymapGrid && keymapGrid.parentElement === bodyEl) {
       bodyEl.insertBefore(box, keymapGrid);
-    } else if (!box.parentElement) {
+    } else if (box.parentElement !== bodyEl) {
       bodyEl.appendChild(box);
     }
 
@@ -2953,7 +3092,37 @@
       });
     }
 
-    requestAnimationFrame(pollPhysicalGamepadsLoop);
+    const openGamepadsBtn = document.getElementById('openGamepadsBtn');
+  const gamepadsModalBackdrop = document.getElementById('gamepadsModalBackdrop');
+  const closeGamepadsModalBtn = document.getElementById('closeGamepadsModalBtn');
+  const saveGamepadsModalBtn = document.getElementById('saveGamepadsModalBtn');
+  const gamepadsModalBody = document.getElementById('gamepadsModalBody');
+
+  function openGamepadsModal() {
+    if (!gamepadsModalBackdrop) return;
+    ensurePhysicalGamepadSectionInModal(gamepadsModalBody);
+    gamepadsModalBackdrop.classList.add('open');
+  }
+  function closeGamepadsModal() {
+    if (!gamepadsModalBackdrop) return;
+    gamepadsModalBackdrop.classList.remove('open');
+  }
+  if (openGamepadsBtn) {
+    openGamepadsBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openGamepadsModal();
+    });
+  }
+  if (closeGamepadsModalBtn) closeGamepadsModalBtn.addEventListener('click', closeGamepadsModal);
+  if (saveGamepadsModalBtn) saveGamepadsModalBtn.addEventListener('click', closeGamepadsModal);
+  if (gamepadsModalBackdrop) {
+    gamepadsModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === gamepadsModalBackdrop) closeGamepadsModal();
+    });
+  }
+
+  requestAnimationFrame(pollPhysicalGamepadsLoop);
   }
 
   window.addEventListener('gamepadconnected', () => {
@@ -2973,6 +3142,48 @@
   });
 
   requestAnimationFrame(pollPhysicalGamepadsLoop);
+
+
+  const openConsolesModalBtn = document.getElementById('openConsolesModalBtn');
+  const consolesModalBackdrop = document.getElementById('consolesModalBackdrop');
+  const closeConsolesModalBtn = document.getElementById('closeConsolesModalBtn');
+
+  function openConsolesModal() {
+    if (consolesModalBackdrop) {
+      consolesModalBackdrop.classList.add('open');
+    }
+  }
+  function closeConsolesModal() {
+    if (consolesModalBackdrop) {
+      consolesModalBackdrop.classList.remove('open');
+    }
+  }
+
+  if (openConsolesModalBtn) {
+    openConsolesModalBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openConsolesModal();
+    });
+  }
+  if (closeConsolesModalBtn) {
+    closeConsolesModalBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeConsolesModal();
+    });
+  }
+  if (consolesModalBackdrop) {
+    consolesModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === consolesModalBackdrop) closeConsolesModal();
+    });
+  }
+
+  document.querySelectorAll('#consolesModalBackdrop .console-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setTimeout(closeConsolesModal, 80);
+    });
+  });
 
 })();
 </script>
