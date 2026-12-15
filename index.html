@@ -158,6 +158,70 @@
     font-weight: 600;
     text-align: center;
     box-shadow: 0 0 10px rgba(0, 240, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #status.has-loading-bar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    text-align: center;
+    padding: 10px 12px;
+  }
+  #status.has-loading-bar .rom-loading-label {
+    text-align: center;
+    justify-self: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rom-loading-bar-wrap {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-left: 0;
+    width: 100%;
+    flex-shrink: 0;
+  }
+  .rom-loading-track {
+    display: block !important;
+    flex: 1 1 auto;
+    max-width: 150px;
+    min-width: 70px;
+    height: 11px;
+    background: #14081c;
+    border: 1px solid #c084fc;
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 0 6px rgba(168, 85, 247, 0.35);
+  }
+  .rom-loading-fill {
+    display: block !important;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #7e22ce, #c084fc);
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.85);
+    transition: width 0.15s ease-out;
+  }
+  body.is-rom-loading #emulator-container [class*="load"],
+  body.is-rom-loading #emulator-container [class*="progress"],
+  body.is-rom-loading #emulator-container [class*="decompress"],
+  body.is-rom-loading #emulator-container .ejs_loading,
+  body.is-rom-loading #emulator-container .ejs_loader {
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+  .rom-loading-pct {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--neon);
+    min-width: 34px;
+    text-align: left;
   }
 
   .main-toggle {
@@ -2150,7 +2214,167 @@
     }
   });
 
+  let romLoadingInterval = null;
+  let romLoadingObserver = null;
+  let currentRomPercent = 0;
+  let currentRomStageGreek = 'Φόρτωση Rom';
+
+  function translateEjsLoadingStage(rawText) {
+    const clean = (rawText || '').replace(/\d{1,3}\s*%/g, '').trim();
+    const lower = clean.toLowerCase();
+    if (!lower) return 'Φόρτωση Rom';
+    if (lower.includes('decompress') && lower.includes('game') && lower.includes('data')) {
+      return 'Αποσυμπίεση δεδομένων παιχνιδιού';
+    }
+    if (lower.includes('decompress')) {
+      return 'Αποσυμπίεση δεδομένων';
+    }
+    if (lower.includes('download') || lower.includes('fetching')) {
+      return 'Λήψη δεδομένων ROM';
+    }
+    if (lower.includes('loading') || lower.includes('load')) {
+      return 'Φόρτωση Rom';
+    }
+    if (lower.includes('starting') || lower.includes('start')) {
+      return 'Εκκίνηση παιχνιδιού';
+    }
+    if (/[a-zA-Z]/.test(clean)) {
+      return 'Φόρτωση Rom';
+    }
+    return clean;
+  }
+
+  function hideEnglishLoadingTextsInContainer() {
+    const container = document.getElementById('emulator-container');
+    if (!container) return;
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const txt = (node.nodeValue || '').trim();
+      if (!txt) continue;
+      if (/decompress|game data|loading|downloading|fetching|starting/i.test(txt)) {
+        node.nodeValue = '';
+      }
+    }
+  }
+
+  function stopRomLoadingTracker() {
+    document.body.classList.remove('is-rom-loading');
+    statusEl.classList.remove('has-loading-bar');
+    if (romLoadingInterval) {
+      clearInterval(romLoadingInterval);
+      romLoadingInterval = null;
+    }
+    if (romLoadingObserver) {
+      romLoadingObserver.disconnect();
+      romLoadingObserver = null;
+    }
+  }
+
+  function renderRomLoadingStatus(percent, stageText) {
+    const clamped = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+    currentRomPercent = clamped;
+    if (stageText) {
+      currentRomStageGreek = stageText;
+    }
+    statusEl.classList.add('has-loading-bar');
+    statusEl.style.color = '#00f0ff';
+
+    let fillEl = statusEl.querySelector('.rom-loading-fill');
+    let pctEl = statusEl.querySelector('.rom-loading-pct');
+    let labelEl = statusEl.querySelector('.rom-loading-label');
+
+    if (!fillEl || !pctEl || !labelEl) {
+      statusEl.innerHTML = '';
+      labelEl = document.createElement('span');
+      labelEl.className = 'rom-loading-label';
+
+      const wrap = document.createElement('span');
+      wrap.className = 'rom-loading-bar-wrap';
+
+      const track = document.createElement('span');
+      track.className = 'rom-loading-track';
+
+      fillEl = document.createElement('span');
+      fillEl.className = 'rom-loading-fill';
+      track.appendChild(fillEl);
+
+      pctEl = document.createElement('span');
+      pctEl.className = 'rom-loading-pct';
+
+      wrap.appendChild(track);
+      wrap.appendChild(pctEl);
+
+      statusEl.appendChild(labelEl);
+      statusEl.appendChild(wrap);
+    }
+
+    labelEl.textContent = '[' + (selectedConsoleName || 'Emulator') + '] ' + currentRomStageGreek;
+    fillEl.style.width = clamped + '%';
+    pctEl.textContent = clamped + '%';
+  }
+
+  function extractEjsProgressInfo() {
+    const container = document.getElementById('emulator-container');
+    if (!container) return { percent: null, stage: null };
+    const rawText = (container.innerText || container.textContent || '');
+    const matches = rawText.match(/(\d{1,3})\s*%/g);
+    let percent = null;
+    if (matches && matches.length > 0) {
+      const lastMatch = matches[matches.length - 1];
+      const num = parseInt(lastMatch, 10);
+      if (!isNaN(num) && num >= 0 && num <= 100) {
+        percent = num;
+      }
+    }
+    const translatedStage = /decompress|loading|download|fetching|starting/i.test(rawText)
+      ? translateEjsLoadingStage(rawText)
+      : null;
+    return { percent, stage: translatedStage };
+  }
+
+  function startRomLoadingTracker() {
+    stopRomLoadingTracker();
+    document.body.classList.add('is-rom-loading');
+    currentRomPercent = 0;
+    currentRomStageGreek = 'Φόρτωση Rom';
+    renderRomLoadingStatus(0, 'Φόρτωση Rom');
+
+    const container = document.getElementById('emulator-container');
+    if (container && typeof MutationObserver !== 'undefined') {
+      romLoadingObserver = new MutationObserver(() => {
+        hideEnglishLoadingTextsInContainer();
+        const info = extractEjsProgressInfo();
+        const nextPct = info.percent !== null ? info.percent : currentRomPercent;
+        const nextStage = info.stage || currentRomStageGreek;
+        if (nextPct !== currentRomPercent || nextStage !== currentRomStageGreek) {
+          renderRomLoadingStatus(nextPct, nextStage);
+        }
+      });
+      romLoadingObserver.observe(container, {
+        childList: true,
+        subtree: true,
+        characterData: true
+      });
+    }
+
+    romLoadingInterval = setInterval(() => {
+      hideEnglishLoadingTextsInContainer();
+      const info = extractEjsProgressInfo();
+      if (info.percent !== null) {
+        const nextStage = info.stage || currentRomStageGreek;
+        if (info.percent !== currentRomPercent || nextStage !== currentRomStageGreek) {
+          renderRomLoadingStatus(info.percent, nextStage);
+        }
+      } else if (currentRomPercent < 90) {
+        const step = currentRomPercent < 40 ? 3 : (currentRomPercent < 75 ? 2 : 1);
+        renderRomLoadingStatus(Math.min(90, currentRomPercent + step), info.stage || currentRomStageGreek);
+      }
+    }, 180);
+  }
+
   window.EJS_onGameStart = () => {
+    stopRomLoadingTracker();
     statusEl.textContent = '[' + (selectedConsoleName || 'Emulator') + '] Το παιχνίδι ξεκίνησε! 🎮';
     statusEl.style.color = '#00f0ff';
     syncDeviceAndOrientation();
@@ -2166,11 +2390,13 @@
   };
 
   window.EJS_onLoadStart = () => {
-    statusEl.textContent = '[' + (selectedConsoleName || 'Emulator') + '] Φόρτωση Rom';
-    statusEl.style.color = '#00f0ff';
+    if (!romLoadingInterval) {
+      startRomLoadingTracker();
+    }
   };
 
   window.EJS_onLoadError = () => {
+    stopRomLoadingTracker();
     statusEl.textContent = '[' + (selectedConsoleName || 'Emulator') + '] Σφάλμα φόρτωσης ROM.';
     statusEl.style.color = '#ff4444';
   };
@@ -2204,8 +2430,7 @@
     }
     currentBlobUrl = URL.createObjectURL(file);
 
-    statusEl.textContent = '[' + selectedConsoleName + '] Φόρτωση Rom';
-    statusEl.style.color = '#00f0ff';
+    startRomLoadingTracker();
 
     const container = document.getElementById('emulator-container');
     container.innerHTML = '';
